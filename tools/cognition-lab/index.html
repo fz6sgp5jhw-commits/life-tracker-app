@@ -1,0 +1,105 @@
+<meta charset="utf-8">
+<title>Cognition Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Cognition Lab palette: lab teal, amber stimulus light, dark stimulus screen. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --ink: #17212b;
+  --muted: #5a6672;
+  --line: #dfe4e9;
+  --accent: #1d6b66;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2f0ee;
+  --stim: #b8741a;
+  --stim-ink: #ffffff;
+  --screen: #0d1217;
+  --screen-ink: #eef3f6;
+  --good: #2b7a4b;
+  --good-soft: #e3f3e9;
+  --bad: #b2463a;
+  --bad-soft: #f8e6e3;
+  --f-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --f-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --f-read: "Literata", Georgia, "Times New Roman", serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1418; --surface: #161d23; --ink: #e6ecf1; --muted: #97a3ae; --line: #26313a;
+    --accent: #5fc0b5; --accent-ink: #0b1513; --accent-soft: #15302d; --stim: #f0b257; --stim-ink: #1b1206;
+    --screen: #070a0d; --screen-ink: #eef3f6;
+    --good: #72c595; --good-soft: #15291d; --bad: #e57f71; --bad-soft: #321a17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1418; --surface: #161d23; --ink: #e6ecf1; --muted: #97a3ae; --line: #26313a;
+  --accent: #5fc0b5; --accent-ink: #0b1513; --accent-soft: #15302d; --stim: #f0b257; --stim-ink: #1b1206;
+  --screen: #070a0d; --screen-ink: #eef3f6;
+  --good: #72c595; --good-soft: #15291d; --bad: #e57f71; --bad-soft: #321a17;
+  color-scheme: dark;
+}
+/* The mark: a fixation cross, the "+" every experiment starts with. */
+.mark::before, .mark::after { content: ""; position: absolute; background: var(--accent-ink); left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.mark::before { width: 14px; height: 2.5px; }
+.mark::after { width: 2.5px; height: 14px; }
+code { font-family: var(--f-mono); font-size: 0.9em; background: var(--accent-soft); border-radius: 4px; padding: 1px 5px; }
+.stat { font-family: var(--f-mono); font-size: 0.92em; color: var(--stim); font-weight: 500; }
+/* Labs */
+.lab-screen { align-items: center; text-align: center; min-height: 240px; justify-content: center; }
+.lab-screen .big { font-family: var(--f-display); font-size: 56px; font-weight: 600; letter-spacing: 0.04em; min-height: 1.2em; max-width: none; }
+.lab-input, .lab-controls input[type="text"] { font-family: var(--f-mono); font-size: 18px; letter-spacing: 0.08em; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); width: 100%; max-width: 420px; }
+.lab-controls { display: flex; flex-direction: column; gap: 18px; }
+.lab-controls label { display: flex; flex-direction: column; gap: 6px; }
+.lab-controls input[type="range"] { width: 100%; max-width: 420px; accent-color: var(--accent); }
+.chart { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.chart svg { width: 100%; height: auto; display: block; font-family: var(--f-body); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); }
+.legend i, .lab-table i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.table-wrap { overflow-x: auto; }
+.lab-table { border-collapse: collapse; font-size: 14px; width: 100%; }
+.lab-table th, .lab-table td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
+.lab-table td { font-family: var(--f-mono); white-space: nowrap; }
+.lab-table thead th { font-weight: 500; color: var(--muted); white-space: nowrap; }
+.lab-table tbody th { font-weight: 400; }
+.words { line-height: 2; }
+.words span { white-space: nowrap; margin-right: 10px; }
+.words .hit { color: var(--good); font-weight: 600; }
+.words .miss { color: var(--muted); text-decoration: line-through; }
+.tabs .btn { padding: 8px 16px; }
+/* Attention labs */
+.flick-grid { display: grid; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 8px; max-width: 460px; }
+.flick-grid.blank .flick-cell svg { visibility: hidden; }
+.flick-cell { appearance: none; border: 0; background: none; padding: 0; aspect-ratio: 1; cursor: pointer; border-radius: 6px; }
+.flick-cell svg { width: 100%; height: 100%; display: block; }
+.flick-cell.hit { outline: 3px solid var(--stim); outline-offset: -1px; }
+.flick-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+@media (min-width: 760px) { .flick-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.ink-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 460px; }
+.ink-buttons.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ink-buttons .btn { justify-content: center; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ink i { display: block; width: 28px; height: 28px; border-radius: 50%; }
+.bars { display: flex; flex-direction: column; gap: 8px; }
+.bar-row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.5em; gap: 8px; align-items: center; font-size: 14px; }
+.bar-track { background: var(--line); border-radius: 4px; height: 14px; overflow: hidden; }
+.bar { display: block; height: 100%; border-radius: 4px; }
+.bar-val { font-family: var(--f-mono); font-size: 13px; text-align: right; }
+.screen.light { background: #f7f6f1; color: #141414; border: 1px solid var(--line); }
+.screen.light .tag { color: #6b6b6b; }
+ul.tight { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+/* Language labs */
+.spr { font-family: var(--f-read); font-size: 20px; line-height: 2.2; word-spacing: 0.2em; margin: 0; max-width: none; }
+.spr-w { color: transparent; border-bottom: 2px solid #8a8a8a; user-select: none; }
+.spr-w.on { color: #141414; border-bottom-color: transparent; }
+@media (max-width: 560px) { .lab-screen .big { font-size: 42px; } }
+</style>
+<link rel="stylesheet" href="core.css">
+<main id="main"></main>
+<script src="content.js"></script>
+<script src="labs.js"></script>
+<script src="core.js"></script>

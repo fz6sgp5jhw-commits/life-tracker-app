@@ -1,0 +1,309 @@
+// Physics Lens — the course: lessons as data (plan section 8). A lesson is long → twin → transfer; the map is always open.
+// The app does the physics; this file runs the lesson around it: prompts on the hint line at each stage, help switches,
+// the route card ("What's the route?") after Setup, the kind tap before an equation goes on the sheet, stars and the recap.
+// Progress is kept in pl-course (validated on read, cleared by its button). Exam or homework problems that must stay
+// private come from a .json file the student imports once (Course → Add my problems): kept in pl-lessons on this device
+// only, validated like the notebook, and shown only through textContent; each replaces one stop's problem.
+
+import { LAW_WHY } from './gates.js';
+import { STEP_NAMES } from './home.js';
+import { cleanPaper, cleanFig } from './templates.js';
+import { cleanSkill } from './gaps.js';
+
+export const KEY = 'pl-course', LOCAL_KEY = 'pl-lessons';
+const WHEN = ['start', 'forces', 'conditions', 'solve'];
+export const LAWS = {
+  forces: 'Newton’s second law: ΣF = ma and Στ = Iα',
+  energy: 'Conservation of energy: K₀ + U₀ + W_nc = K + U',
+  momentum: 'Conservation of angular momentum: L₁ = L₂',
+  pmomentum: 'Conservation of momentum: m₁v₁ + m₂v₂ before = after',
+  work: 'Work and power: W = F Δx cos φ, P = W / t',
+  impulse: 'Impulse and momentum: J = F Δt = Δp',
+  kinematics: 'Kinematics alone (constant acceleration)',
+};
+export const KIND_NAMES = { law: 'a law', rel: 'a relationship', def: 'a definition' };
+// the kind tap's reasons: each belongs to one kind
+const REASONS = [
+  ['law', 'It holds for any body or system: a principle of physics'],
+  ['rel', 'It holds because of this setup: a shape, rolling, a string, a geometry'],
+  ['def', 'It says what a quantity is: it defines it'],
+];
+const STARS = 3;
+
+// sig-fig comparison: the source's answer as written ("0.402") against the app's number
+export function sigMatch(got, written){
+  const s = String(written).replace(/^[−-]/, '-'), want = Number(s);
+  const digits = s.split(/e/i)[0].replace(/^-?0*\.?0*/, '').replace('.', '').length; // 1.5e4 has two figures
+  const place = 10 ** (Math.floor(Math.log10(Math.abs(want))) - Math.max(1, digits) + 1);
+  return Math.abs(got - want) <= 1.01 * place; // one in the last written place: g = 9.8 vs 9.81, rounding along the way
+}
+
+function readProgress(){
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!o || o.v !== 1 || typeof o.stops !== 'object' || Array.isArray(o.stops)) return {};
+    const out = {};
+    for (const [k, x] of Object.entries(o.stops)) if (/^[\w-]{1,40}\/(long|twin|transfer)$/.test(k) && x && typeof x === 'object')
+      out[k] = { done: x.done === true, stars: Number.isInteger(x.stars) ? Math.max(0, Math.min(STARS, x.stars)) : STARS };
+    return out;
+  } catch { return {}; }
+}
+const writeProgress = (stops) => { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, stops })); } catch {} };
+
+// app: { load(problem, chapter) → Promise<bool>, setHelp(help), say, ask, dialog, esc, openMap(), eqLabel(id), eqKind(id),
+//        targets() → [[id, label, unit]], check(id, typed) → html, wrong(id, typed) → html }
+export function createCourse({ lessons, vars, drawer, bar, routeBox, kindWrap, app, builtIn = null }){
+  let progress = readProgress();
+  let cur = null; // { lesson, stop, key, stars }
+  const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of kids) e.append(k); return e; };
+  const stopKey = (l, s) => `${l.id}/${s.kind}`;
+
+  // ---- private problems (pl-lessons): each replaces one stop's problem, prompts and route; removing them restores the pack's
+  const original = new Map(lessons.flatMap(l => l.stops.map(st => [stopKey(l, st), { problem: st.problem, prompts: st.prompts, route: st.route, paper: undefined }])));
+  let localCount = 0, exams = [];
+  function applyLocal({ stops, exams: list }){
+    localCount = 0; exams = list;
+    for (const l of lessons) for (const st of l.stops){
+      const k = stopKey(l, st), r = stops[k];
+      Object.assign(st, original.get(k), { local: false });
+      if (r){ Object.assign(st, r, { local: true }); localCount++; }
+    }
+  }
+  function storedLocal(){ try { return cleanLocal(JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null')); } catch { return { stops: {}, exams: [] }; } }
+  // built in (the user, 2026-11-16): the private exam file in `private/` (git-ignored, on this machine only) is read at start
+  // by app.js and checked here like an import. Its stops and questions win over a stored copy of the same ones, so an
+  // edited file shows without importing it again; what was imported on top of it stays.
+  let built = null;
+  const builtIn_ = () => built ??= (() => { try { return cleanLocal(builtIn); } catch { return { stops: {}, exams: [] }; } })();
+  const same = (a, b) => a.exam === b.exam && a.q === b.q;
+  function withBuilt(s){ const b = builtIn_(); return { stops: { ...s.stops, ...b.stops }, exams: [...s.exams.filter(e => !b.exams.some(x => same(x, e))), ...b.exams] }; }
+  function readLocal(){ return withBuilt(storedLocal()); }
+  // a private file or stored copy: { stops: { 'lesson/kind': { problem, prompts?, route? } }, exams: [{ exam, q, topic, title,
+  // overview, ref? }] }, each part checked. The exam list puts every question of a past exam into the contents (phase L1):
+  // with a ref it tags that stop's card, without one it shows as “coming”.
+  const cleanLocal = (raw) => ({ stops: cleanStops(raw), exams: cleanExams(raw) });
+  function cleanExams(raw){
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.exams)) return [];
+    const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+    return raw.exams.filter(e => e && typeof e === 'object' && /^[0-9A-Z]{1,4}$/.test(e.exam) && /^[0-9]{1,2}[a-z,]{0,5}$/.test(e.q) && /^\w{1,16}$/.test(e.topic)
+      && typeof e.title === 'string' && e.title && (e.ref === undefined || original.has(e.ref) || e.ref === `x/${e.exam}-${e.q}`)).slice(0, 80)
+      .map(e => {
+        const o = { exam: e.exam, q: e.q, topic: e.topic, title: str(e.title, 120), overview: str(e.overview, 300), ...(original.has(e.ref) ? { ref: e.ref } : {}), ...(cleanSkill(e.skills) ? { skills: cleanSkill(e.skills) } : {}) };
+        // phase L3: a question not built as a stop may bring its own problem (worked, with a paper) or a concept check (MC);
+        // either makes it openable as x/<exam>-<q>
+        const own = `x/${e.exam}-${e.q}`, p = !o.ref && /^\w{1,20}$/.test(e.ch) && cleanProblem(e.problem), mc = !o.ref && cleanMC(e.mc);
+        if (p){ Object.assign(o, { ref: own, ch: e.ch, problem: p }); const pp = cleanPaper(e.paper); if (pp) o.paper = pp; }
+        else if (mc) Object.assign(o, { ref: own, mc });
+        return o;
+      });
+  }
+  // a concept check: a question and 2–6 options, each saying why it is right or wrong; at least one right; maybe a picture (`fig`)
+  function cleanMC(m){
+    const str = (x, n) => typeof x === 'string' && x.trim() && x.length <= n ? x : null;
+    if (!m || typeof m !== 'object' || !str(m.ask, 600) || !Array.isArray(m.options)) return null;
+    const options = m.options.slice(0, 6).filter(x => x && str(x.t, 200) && str(x.why, 400)).map(x => ({ t: x.t, why: x.why, ...(x.right === true ? { right: true } : {}), ...(cleanSkill(x.skill) ? { skill: cleanSkill(x.skill) } : {}) }));
+    const fig = cleanFig(m.fig);
+    return options.length >= 2 && options.length === Math.min(6, m.options.length) && options.some(x => x.right) ? { ask: m.ask, options, ...(fig ? { fig } : {}) } : null;
+  }
+  function cleanStops(raw){
+    const out = {};
+    if (!raw || typeof raw !== 'object' || !raw.stops || typeof raw.stops !== 'object') return out;
+    for (const [k, r] of Object.entries(raw.stops)){
+      if (!original.has(k) || !r || typeof r !== 'object') continue;
+      const p = cleanProblem(r.problem); if (!p) continue;
+      const o = { problem: p };
+      if (Array.isArray(r.prompts)) o.prompts = r.prompts.filter(x => x && WHEN.includes(x.when) && typeof x.text === 'string').slice(0, 8).map(x => ({ when: x.when, text: x.text.slice(0, 400) }));
+      const rt = r.route;
+      // the picture's cues are the problem's conditions now (phase S1): a file's old cues and decoys are ignored
+      if (rt && Array.isArray(rt.laws) && rt.laws.every(x => x in LAWS)) o.route = { laws: rt.laws, why: typeof rt.why === 'string' ? rt.why.slice(0, 600) : '' };
+      const pp = cleanPaper(r.paper); if (pp) o.paper = pp;
+      out[k] = o;
+    }
+    return out;
+  }
+  function cleanProblem(p){
+    const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+    if (!p || typeof p !== 'object' || !p.key || typeof p.key !== 'object') return null;
+    const src = p.source && typeof p.source === 'object' ? Object.fromEntries(['work', 'edition', 'license', 'url', 'problem'].map(k => [k, str(p.source[k], 200)])) : null;
+    if (!p.original && !(src && src.work && src.license)) return null;
+    const givens = {};
+    for (const [id, g] of Object.entries(p.key.givens || {})){
+      const q = vars[id];
+      if (!q || !Array.isArray(g) || !(g[0] === null || Number.isFinite(g[0])) || !(g[1] === q.unit || (q.units && g[1] in q.units))) continue;
+      givens[id] = [g[0], g[1], g[2] === 1 ? 1 : 0];
+    }
+    // givens that are functions of time: numbers and t only, as typed in the function box
+    const fns = Object.fromEntries(Object.entries(p.key.fns || {}).filter(([id, f]) => vars[id] && typeof f === 'string' && /^[0-9t\s.+\-−^²³⁴⁵/()]{1,80}$/.test(f)));
+    const cond = Object.fromEntries(Object.entries(p.key.cond || {}).filter(([k, v]) => /^\w{1,40}$/.test(k) && (typeof v === 'boolean' || (typeof v === 'string' && /^\w{1,40}$/.test(v)))));
+    const targets = (Array.isArray(p.key.targets) ? p.key.targets : []).filter(t => vars[t]).slice(0, 6);
+    const answers = Object.fromEntries(Object.entries(p.answers || {}).filter(([id, a]) => targets.includes(id) && typeof a === 'string' && /^[−-]?\d*\.?\d+(e[−-]?\d+)?$/i.test(a)));
+    if (!targets.length) return null;
+    return { ...(p.original ? { original: true } : { source: src }), title: str(p.title, 120) || 'Untitled', text: str(p.text, 4000), key: { givens, ...(Object.keys(fns).length ? { fns } : {}), cond, targets }, answers };
+  }
+  async function importLocal(file){
+    let raw; try { raw = JSON.parse(await file.text()); } catch { app.say('That file isn’t readable JSON.'); return; }
+    const got = cleanLocal(raw), n = Object.keys(got.stops).length, x = got.exams.length;
+    if (!n && !x){ app.say('No problem in that file could be used. Each needs a stop name like disc/twin, a problem with a source (or original), givens and targets; an exam question needs its exam, number, topic and title.'); return; }
+    const old = storedLocal();
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ v: 1, stops: { ...old.stops, ...got.stops }, exams: x ? got.exams : old.exams })); } catch { app.say('This browser’s storage is full: your problems couldn’t be kept.'); return; }
+    applyLocal(readLocal()); renderMap();
+    const skipped = (raw.stops && Object.keys(raw.stops).length > n) || (Array.isArray(raw.exams) && raw.exams.length > x);
+    app.say(`Added ${n} of your own problem${n === 1 ? '' : 's'}${x ? ` and ${x} exam question${x === 1 ? '' : 's'} to the contents` : ' to the course'}. ${skipped ? 'Some entries in the file couldn’t be read and were skipped.' : ''} They stay on this device only.`);
+  }
+  async function removeLocal(){
+    if (!await app.ask('Remove your problems?', `<b>REMOVE THE PROBLEMS AND EXAM QUESTIONS YOU ADDED</b>The lessons go back to their own problems. Your file is untouched; import it again any time.`, 'Remove')) return;
+    try { localStorage.removeItem(LOCAL_KEY); } catch {}
+    applyLocal(readLocal()); renderMap();   // the built-in file's problems stay
+
+  }
+  applyLocal(readLocal());
+
+  // ---- your problems and progress, at the foot of the contents (phase L1: the problems themselves are all on the contents)
+  function renderMap(){
+    const clear = el('button', { id: 'courseClear', className: 'warnbtn', textContent: 'Clear progress', title: 'Forget which problems are done and their stars' });
+    clear.onclick = async () => {
+      if (!await app.ask('Clear course progress?', '<b>FORGET EVERY DONE PROBLEM AND ITS STARS</b>Your problems stay; only the ticks and stars on this device go.', 'Clear')) return;
+      progress = {}; try { localStorage.removeItem(KEY); } catch {} renderMap();
+    };
+    const file = el('input', { type: 'file', id: 'courseFile', accept: '.json,application/json', hidden: true });
+    file.onchange = () => { const f = file.files[0]; file.value = ''; if (f) importLocal(f); };
+    const add = el('button', { id: 'courseImport', textContent: 'Add my problems', title: 'A .json file of your own (homework, past exams): kept on this device only' }); add.onclick = () => file.click();
+    const st = storedLocal(), mine = Object.keys(st.stops).length + st.exams.length;   // only what was imported: the built-in file can't be removed here
+    const del = el('button', { id: 'courseRemove', textContent: `Remove my problems (${mine})`, hidden: !mine }); del.onclick = removeLocal;
+    drawer.replaceChildren(el('p', { className: 'small', textContent: 'Add a file of your own problems or past exam questions: they appear in their topics in the contents, tagged. ✓ and stars on a card mark what you have finished.' }),
+      el('div', { className: 'row' }, [add, del, file, clear]), el('p', { className: 'small muted', textContent: 'Progress and your own problems are kept only on this device.' }));
+    app.contentsChanged?.();
+  }
+
+  // ---- a stop
+  async function open(lessonId, kind){
+    const lesson = lessons.find(l => l.id === lessonId), stop = lesson && lesson.stops.find(s => s.kind === kind);
+    if (!stop || !await app.load(stop.problem, lesson.chapter)) return false;
+    cur = { lesson, stop, key: stopKey(lesson, stop), stars: STARS };
+    app.setHelp(stop.help);
+    renderBar(); renderMap(); renderRoute(); app.changed?.();
+    event('start');
+    return true;
+  }
+  // the targets changed (the student added one): the answer box offers them
+  let lastTargets = '';
+  function syncTargets(){ if (!cur) return; const k = app.targets().map(t => t[0]).join(); if (k !== lastTargets){ lastTargets = k; renderBar(); } }
+  function leave(){ cur = null; app.setHelp({ glow: true, showMe: true, hints: true }); renderBar(); renderMap(); renderRoute(); app.changed?.(); }
+  function renderBar(){
+    bar.hidden = !cur; document.body.classList.toggle('in-lesson', !!cur);
+    if (!cur) { bar.replaceChildren(); return; }
+    const i = cur.lesson.stops.indexOf(cur.stop), off = Object.entries(cur.stop.help).filter(([, on]) => !on).map(([k]) => ({ glow: 'glow', showMe: 'Show me', hints: 'hints' })[k]);
+    const map = el('button', { textContent: 'Contents', title: 'Every problem and your progress, on the contents' }); map.onclick = () => app.openMap();
+    const out = el('button', { textContent: 'Leave lesson', title: 'Back to the open workspace with full help' }); out.onclick = leave;
+    // your answer from paper: checked against the app's, and "What's wrong?" tests the usual slips
+    const ts = app.targets(), pick = el('select', { id: 'ansFor', ariaLabel: 'Which answer' }, ts.map(([id, n]) => el('option', { value: id, textContent: n })));
+    const unit = el('span', { className: 'small muted' }), num = el('input', { id: 'ansVal', type: 'text', inputMode: 'decimal', placeholder: 'your answer', size: 9, ariaLabel: 'Your answer' });
+    const showUnit = () => { const t = ts.find(x => x[0] === pick.value); unit.textContent = t ? t[2] : ''; };
+    pick.onchange = showUnit; showUnit();
+    const chk = el('button', { id: 'ansCheck', textContent: 'Check my answer' }), why = el('button', { id: 'ansWhy', textContent: 'What’s wrong?' });
+    chk.onclick = () => app.say(app.check(pick.value, num.value.trim()));
+    why.onclick = () => app.say(app.wrong(pick.value, num.value.trim()));
+    bar.replaceChildren(
+      el('div', { className: 'lrow' }, [
+        el('span', { className: 'ltitle', textContent: `${cur.lesson.title} · ${i + 1} of ${cur.lesson.stops.length}: ${STEP_NAMES[cur.stop.kind]}` }),
+        el('span', { className: 'cstars', textContent: '★'.repeat(cur.stars) + '☆'.repeat(STARS - cur.stars), title: 'Only a bottom-out hint costs a star' }),
+        el('span', { className: 'small muted', textContent: off.length ? `off: ${off.join(', ')}` : 'full help' }), map, out]),
+      ...(ts.length ? [el('div', { className: 'lrow' }, [el('span', { className: 'small', textContent: 'Worked it on paper?' }), pick, num, unit, chk, why])] : []));
+  }
+
+  // ---- the stop's own words for a stage: the Next line shows them (phase S1: one instruction line, no separate tip)
+  const STAGE_WHEN = ['start', 'forces', 'conditions', 'solve'];
+  function prompt(stage){ return cur?.stop.prompts.find(x => x.when === STAGE_WHEN[stage])?.text || ''; }
+  function event(name){ if (cur && name === 'solved') finish(); }
+
+  // ---- "What's the route?", asked once, inside Conditions (phase S1): the law(s) here; the picture's cues are the
+  // conditions themselves, so setting them is answering them. A wrong choice is explained, never blocked.
+  function renderRoute(){
+    if (!cur){ routeBox.replaceChildren(); return; }
+    const lawBoxes = Object.entries(LAWS).map(([k, t]) => el('label', { className: 'rchoice' }, [Object.assign(el('input', { type: 'checkbox', value: k }), { name: 'law' }), ' ' + t]));
+    const out = el('div', { className: 'rout', ariaLive: 'polite' });
+    const check = el('button', { className: 'go', id: 'routeCheck', textContent: 'Check my route' });
+    check.onclick = () => {
+      const r = cur.stop.route, laws = [...routeBox.querySelectorAll('[name=law]:checked')].map(x => x.value), g = grade(laws);
+      app.step?.(g[0].startsWith('✓')); out.replaceChildren(...g.map(t => el('p', { textContent: t })));
+      // the "why" gate: with the right laws picked, say why each one holds here
+      const right = r.laws.every(k => laws.includes(k)) && laws.every(k => r.laws.includes(k));
+      if (right && app.gates?.().why) out.append(...r.laws.filter(k => LAW_WHY[k]).map(whyBox));
+    };
+    routeBox.replaceChildren(el('div', { className: 'rhead', textContent: 'Which law(s) will you use?' }), ...lawBoxes,
+      el('p', { className: 'small muted', textContent: 'Then set the conditions below from what the problem says. Check my route reads both.' }), el('div', { className: 'row' }, [check]), out);
+  }
+  // "Why does this law hold?": the reason it applies against reasons that sound right; a decoy is explained, not just marked
+  function whyBox(law){
+    const w = LAW_WHY[law], said = el('p', { className: 'small', ariaLive: 'polite' });
+    const opts = [[w.holds, null], ...w.decoys].sort((a, b) => a[0].length - b[0].length);
+    const radios = opts.map(([t, why]) => {
+      const i = Object.assign(el('input', { type: 'radio', value: t }), { name: 'why-' + law });
+      i.onchange = () => { said.textContent = why ? `✗ “${t}” isn’t why. ${why}` : `✓ Yes: ${t}. ${cur.stop.route.why}`; app.step?.(!why); };
+      return el('label', { className: 'rchoice' }, [i, ' ' + t]);
+    });
+    return el('div', { className: 'rwhy' }, [el('div', { className: 'rhead', textContent: `Why does it hold? ${LAWS[law].split(':')[0]}` }), ...radios, said]);
+  }
+  // feedback lines, plain text: every law and cue judged, with the reason
+  function grade(laws){
+    const r = cur.stop.route, lines = [];
+    for (const k of laws) if (!r.laws.includes(k)) lines.push(`✗ ${LAWS[k]} isn’t the route here. ${r.why}`);
+    for (const k of r.laws) if (!laws.includes(k)) lines.push(`✗ You also need: ${LAWS[k]}.`);
+    // the conditions are the picture's cues: name the one that doesn't match what the problem says, not its answer
+    for (const label of app.condMisses?.(cur.stop.problem.key.cond || {}) || []) lines.push(`✗ Read the problem again for this condition: “${label}”.`);
+    if (!lines.length) lines.push(`✓ That’s the route. ${r.why}`);
+    else lines.push('You can carry on either way: the sheet will show whether the route works.');
+    return lines;
+  }
+
+  // ---- the kind tap: before an equation goes on the sheet, say what kind it is and why
+  function kindTap(eqId){
+    if (!cur) return Promise.resolve(true);
+    return new Promise(resolve => {
+      const box = kindWrap.querySelector('.kbody'), want = app.eqKind(eqId);
+      let kind = null;
+      const kinds = el('div', { className: 'row' }, Object.entries(KIND_NAMES).map(([k, t]) => {
+        const b = el('button', { textContent: t.replace(/^an? /, ''), ariaPressed: 'false' }); b.dataset.kind = k;
+        b.onclick = () => { kind = k; kinds.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); };
+        return b;
+      }));
+      const why = el('select', { ariaLabel: 'Why' }, [el('option', { value: '', textContent: 'Why? Pick a reason…' }), ...REASONS.map(([k, t]) => el('option', { value: k, textContent: t }))]);
+      const out = el('div', { className: 'rout' });
+      const go = el('button', { className: 'go', id: 'kindCheck', textContent: 'Check' });
+      const put = el('button', { id: 'kindDone', textContent: 'Put it on the sheet', hidden: true });
+      go.onclick = () => {
+        if (!kind){ out.replaceChildren(el('p', { textContent: 'Pick law, relationship or definition first.' })); return; }
+        const ok = kind === want, reasonOk = why.value === want;
+        app.step?.(ok);
+        out.replaceChildren(el('p', { textContent: ok ? `✓ Yes: it’s ${KIND_NAMES[want]}.` : `✗ It’s ${KIND_NAMES[want]}, not ${KIND_NAMES[kind]}. ${REASONS.find(x => x[0] === want)[1]}.` }),
+          ...(why.value && !reasonOk ? [el('p', { textContent: `✗ That reason fits ${KIND_NAMES[why.value]}.` })] : []));
+        put.hidden = false; put.focus();
+      };
+      put.onclick = () => { kindWrap.classList.remove('show'); resolve(true); };
+      kindWrap.querySelector('.kx').onclick = () => { kindWrap.classList.remove('show'); resolve(false); };
+      box.replaceChildren(el('p', { textContent: `What kind of equation is ${app.eqLabel(eqId)}?` }), kinds, why, el('div', { className: 'row' }, [go, put]), out);
+      kindWrap.classList.add('show');
+    });
+  }
+
+  // ---- stars and the recap
+  function bottomOut(){ if (!cur) return; cur.stars = Math.max(0, cur.stars - 1); renderBar(); }
+  async function finish(){
+    if (!cur) return;
+    const { lesson, stop, key } = cur, i = lesson.stops.indexOf(stop), next = lesson.stops[i + 1];
+    const was = progress[key];
+    progress[key] = { done: true, stars: Math.max(cur.stars, was && was.done ? was.stars : 0) };
+    writeProgress(progress); renderMap(); renderBar();
+    const msg = `<b>STOP DONE: ${'★'.repeat(cur.stars)}${'☆'.repeat(STARS - cur.stars)}</b>${next ? 'Next: ' + STEP_NAMES[next.kind].toLowerCase() + '.' : app.esc(lesson.recap)}`;
+    if (next){ if (await app.ask('Stop done', msg, STEP_NAMES[next.kind])) open(lesson.id, next.kind); }
+    else app.dialog('Lesson done', msg, true);
+  }
+
+  renderMap();
+  return {
+    open, leave, event, prompt, kindTap, bottomOut, renderMap, renderBar, syncTargets,
+    get active(){ return !!cur; }, get stop(){ return cur && cur.stop; }, get lesson(){ return cur && cur.lesson; }, get lessons(){ return lessons; }, get progress(){ return progress; },
+    get stars(){ return cur ? cur.stars : null; },
+    exams: () => exams, local: (ref) => !!original.has(ref) && lessons.some(l => l.stops.some(s => s.local && stopKey(l, s) === ref)),
+  };
+}

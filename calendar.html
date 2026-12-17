@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today and Plan</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#fafaf8, #16171a); --ink: light-dark(#1d1d1f, #ececee); --muted: light-dark(#6b6b70, #a0a0a8);
+          --card: light-dark(#fff, #202227); --line: light-dark(#e3e3e6, #34343a); --accent: light-dark(#2f6f4f, #7fc4a0); --warn: light-dark(#a4462b, #e08a6e); }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 28px; line-height: 1.1; margin: 4px 0 4px; } h2 { font-size: 17px; margin: 22px 0 6px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  button { font: inherit; min-height: 44px; padding: 8px 14px; margin: 8px 8px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+  button.main { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .ev { display: grid; grid-template-columns: 5.5em minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ev time { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .ev.now { border-left: 3px solid var(--accent); padding-left: 8px; }
+  .ev.past { opacity: .55; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .err { color: var(--warn); font-size: 14px; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main id="main"><p class="muted">Loading&hellip;</p></main>
+<script src="google.js"></script>
+<script>
+{
+  // Today and Plan, from your Google Calendar. One page, two views: ?view=today (default) or ?view=week.
+  // Today also shows what's waiting elsewhere in the app: records back today.
+  const main = document.getElementById("main");
+  let view = new URLSearchParams(location.search).get("view") === "week" ? "week" : "today";
+  // the shell switches between Today and Plan on this one page, so one Google sign-in serves both
+  addEventListener("message", e => { if (e.origin !== location.origin || !e.data || !e.data.view) return; const v = e.data.view === "week" ? "week" : "today"; if (v !== view) { view = v; load(false); } });
+  const el = (tag, props, ...kids) => { const e = document.createElement(tag); Object.assign(e, props || {}); kids.forEach(k => e.append(k)); return e; };
+  const open = (id) => parent.postMessage({ open: id }, location.origin);   // ask the shell to switch screens
+  const pad = (n) => String(n).padStart(2, "0");
+  const ymd = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const hm = (iso) => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const dayName = (d) => d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+  // The day turns over at 4 AM, as in Life Tracker, so a late shift still counts as "today".
+  function dayStart(d) { const s = new Date(d); if (s.getHours() < 4) s.setDate(s.getDate() - 1); s.setHours(4, 0, 0, 0); return s; }
+
+  function signInScreen(msg) {
+    const go = el("button", { className: "main", textContent: "Connect Google Calendar" });
+    go.onclick = () => load(true);
+    main.replaceChildren(   // the sheet's tab already says Week (C1 step 4: titles once)
+      el("p", { textContent: "Your classes, shifts and study blocks come from your Google Calendar. Google asks you once to allow it; the app only reads and moves events." }),
+      msg ? el("p", { className: "err", textContent: msg }) : "", go, extras());
+  }
+  function extras() {
+    if (view !== "today") return "";
+    const box = el("div");
+    const rc = el("div", { className: "card" }, el("b", { textContent: "Records back today" }), el("p", { className: "muted", textContent: "They're encrypted, so they show once your records are unlocked." }));
+    const b2 = el("button", { textContent: "Open Town Hall › Records" }); b2.onclick = () => open("records"); rc.append(b2);
+    box.append(rc); return box;
+  }
+
+  function row(e, now) {
+    const s = new Date(e.start), en = new Date(e.end);
+    const cls = "ev" + (!e.allDay && now >= s && now < en ? " now" : "") + (!e.allDay && now >= en ? " past" : "");
+    return el("div", { className: cls }, el("time", { textContent: e.allDay ? "All day" : hm(e.start) }),
+      el("div", {}, el("div", { textContent: e.title }), e.where ? el("div", { className: "muted", textContent: e.where }) : ""));
+  }
+
+  async function load(interactive) {
+    const now = new Date(), from = dayStart(now), to = new Date(from); to.setDate(to.getDate() + 7);   // always 7 days: the Journal uses them too
+    if (!interactive && !LTGoogle.signedIn) return signInScreen();
+    main.replaceChildren(el("p", { className: "muted", textContent: "Reading your calendar…" }));
+    let evs;
+    try { evs = await LTGoogle.events(from, to, interactive); }
+    catch (e) { return signInScreen(e.message); }
+    parent.postMessage({ calendar: { from: from.toISOString(), to: to.toISOString(), evs } }, location.origin);   // T3: the shell keeps it in memory for the Journal
+    if (view === "today") { const end = new Date(from); end.setDate(end.getDate() + 1); evs = evs.filter(e => { const st = new Date(e.allDay ? e.start + "T12:00" : e.start); return st >= from && st < end; }); }
+    const head = "";   // the sheet's tab already says Week or Today
+    const sub = el("p", { className: "muted", textContent: view === "week" ? "The next 7 days" : dayName(from) });
+    const refresh = el("button", { textContent: "Refresh" }); refresh.onclick = () => load(false);
+    const body = el("div");
+    if (view === "today") {
+      const left = evs.filter(e => e.allDay || new Date(e.end) > now);
+      body.append(el("h2", { textContent: "Schedule" }), ...(evs.length ? evs.map(e => row(e, now)) : [el("p", { className: "muted", textContent: "Nothing on the calendar today." })]));
+      if (evs.length && !left.length) body.append(el("p", { className: "muted", textContent: "That's everything for today." }));
+      body.append(extras());
+    } else {
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(from); d.setDate(d.getDate() + i);
+        const e2 = new Date(d); e2.setDate(e2.getDate() + 1);
+        const day = evs.filter(e => { const s = new Date(e.allDay ? e.start + "T12:00" : e.start); return s >= d && s < e2; });
+        body.append(el("h2", { textContent: i === 0 ? "Today · " + dayName(d) : dayName(d) }),
+          ...(day.length ? day.map(e => row(e, now)) : [el("p", { className: "muted", textContent: "Free" })]));
+      }
+    }
+    main.replaceChildren(head, sub, refresh, body);
+  }
+  load(false);
+}
+</script>
+</body>
+</html>

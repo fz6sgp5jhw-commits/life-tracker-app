@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Records</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#fafaf8, #16171a); --ink: light-dark(#1d1d1f, #ececee); --muted: light-dark(#6b6b70, #a0a0a8);
+          --card: light-dark(#fff, #202227); --line: light-dark(#e3e3e6, #34343a); --accent: light-dark(#2f6f4f, #7fc4a0); --warn: light-dark(#a4462b, #e08a6e); }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 28px; line-height: 1.1; margin: 4px 0 8px; } h2 { font-size: 18px; margin: 22px 0 8px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  input, textarea, select { width: 100%; font: inherit; font-size: 16px; padding: 10px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+  textarea { min-height: 90px; }
+  label { display: block; margin: 10px 0 4px; font-size: 14px; color: var(--muted); }
+  button { font: inherit; min-height: 44px; padding: 8px 14px; margin: 8px 8px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+  button.main { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .code { font: 600 20px/1.4 ui-monospace, Menlo, monospace; letter-spacing: 1px; overflow-wrap: anywhere; }
+  .err { color: var(--warn); font-size: 14px; min-height: 1.2em; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  .rec { display: block; width: 100%; text-align: left; margin: 8px 0 0; }
+  .rec small { display: block; color: var(--muted); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; } .chips button { flex: none; margin: 0; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main id="main"><p class="muted">Loading&hellip;</p></main>
+<script src="store.js"></script>
+<script src="google.js"></script>
+<script src="import.js"></script>
+<script src="assign.js"></script>
+<script>
+{
+  // Records (Town hall): open the store (no passphrase since 2026-12-13), search it, see what's resurfacing, add and edit records.
+  // Text from records is set with textContent, never as HTML.
+  const S = LTStore.createPlainStore(), main = document.getElementById("main");
+  const el = (tag, props, ...kids) => { const e = document.createElement(tag); Object.assign(e, props || {}); kids.forEach(k => e.append(k)); return e; };
+  const KINDS = ["note", "todo", "lift", "habit", "journal", "grocery", "car", "work", "waiting", "assignment"];
+  // Extra fields some kinds need, shown in the editor: [field, label, input type]
+  const FIELDS = {
+    lift: [["weight", "Weight (lb)", "number"], ["reps", "Reps", "number"]]
+  };
+  // Buildings are lenses over the one store: each shows only some kinds. Records (the Town hall) shows all.
+  const LENSES = {
+    all:    { title: "Records", kinds: null, blurb: "Everything, from every building." },
+    home:   { title: "Chores", kinds: ["todo", "grocery", "car", "note"], blurb: "Chores, groceries and the car." },
+    health: { title: "Health", kinds: ["lift", "habit"], blurb: "Lifts and habits." },
+    work:   { title: "Work", kinds: ["work"], blurb: "Work notes and tasks. Shifts come from your calendar." },
+    bank:   { title: "Bank", kinds: [], blurb: "Money is on hold." },
+    journal: { title: "Journal", kinds: null, blurb: "What needs you, sorted by time." },
+    assignments: { title: "Assignments", kinds: ["assignment"], blurb: "From Canvas, through your bridge. A tick saves here first, then in your Sheet." },
+    settings: { title: "Settings", kinds: null, blurb: "" }
+  };
+  let filter = { kind: "", text: "" }, lens = "all";
+  let cal = null;   // calendar events passed on by the shell from Today/Plan (memory only)
+  addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data) return;
+    const d = e.data;
+    if (typeof d.search === "string") { searchRecords(d.search).then(r => e.source.postMessage(r, location.origin)); return; }   // C1: the app's one search
+    if (d.openRecord) { const id = d.openRecord; setTimeout(async () => { if (!S.unlocked) return; const r = (await S.all()).find(x => x.id === id); if (r && !r.tid && !r.aid && r.kind !== "setting") edit(r); }, 250); }
+    if (d.calendar && Array.isArray(d.calendar.evs)) { cal = d.calendar; if ((lens === "journal" || lens === "work" || lens === "home") && S.unlocked) list(); return; }
+    if (!LENSES[d.lens]) return;
+    if (d.lens !== lens) { lens = d.lens; filter = { kind: "", text: "" }; if (lens === "journal" || lens === "work" || lens === "home") parent.postMessage({ needCalendar: true }, location.origin); start(); }
+  });
+  // The top bar's "N due" comes from here, and goes blank when the records lock (also after 10 idle minutes).
+  let lastDue;
+  async function postDue() {
+    let n = null;
+    if (S.unlocked) { try { n = (await nowParts()).count; } catch (e) { n = null; } }
+    if (n !== lastDue) { lastDue = n; parent.postMessage({ due: n }, location.origin); }
+  }
+  const HIDDEN = ["bill", "billpay", "pay", "balance", "budget"];   // finance records already in the store stay there, untouched, and are not shown
+  const inLens = (r) => { if (r.kind === "setting" || HIDDEN.includes(r.kind)) return false; const k = LENSES[lens].kinds; return !k || k.includes(r.kind); };
+  function start() { list(); }
+
+  async function list() {
+    postDue();
+    if (lens === "journal") return journalScreen();
+    if (lens === "settings") return settingsScreen();
+    if (lens === "health") return healthScreen();
+    if (lens === "work") return workScreen();
+    if (lens === "assignments") return assignScreen();
+    if (lens === "bank") return bankScreen();
+    filter.text = "";   // C1 step 6: searching is the one search in the top bar (and each sheet's header)
+    const chips = el("div", { className: "chips" });
+    ["", ...(LENSES[lens].kinds || KINDS)].forEach(k => { const b = el("button", { textContent: k ? (KIND_NAME[k] || k) : "All" }); if (filter.kind === k) b.className = "main"; b.onclick = () => { filter.kind = k; list(); }; chips.append(b); });
+    const add = el("button", { className: "main", textContent: "+ New record" }); add.onclick = () => edit({ kind: filter.kind || (LENSES[lens].kinds || ["note"])[0] });
+    const due = el("div"), box = el("div");   // Lock is in the top bar; backups and imports live in Settings (C1 step 3)
+    const dueHead = el("h2", { textContent: "Back today" });   // the title is in the sheet's header, so it isn't repeated here (C1 step 4)
+    const extra = el("div");   // Home: your bag and chores that repeat
+    main.replaceChildren(el("p", { className: "muted", textContent: LENSES[lens].blurb }), extra, chips, add, dueHead, due, el("h2", { textContent: "Recent" }), box);
+    async function draw() {
+      const show = (into, recs, none, f) => { into.replaceChildren(...(recs.length ? recs.map(f) : [el("p", { className: "muted", textContent: none })])); };
+      const live = (x) => !x.done && !HIDDEN.includes(x.kind);
+      const back = (await S.all({ due: true, kind: filter.kind })).filter(inLens).filter(live).filter(x => !x.every);   // repeating chores have their own card
+      dueHead.hidden = due.hidden = !back.length;   // an empty section isn't shown
+      show(due, back, "", dueRow);
+      const rest = (await S.all({ kind: filter.kind, text: filter.text })).filter(inLens).filter(x => !HIDDEN.includes(x.kind) && !x.every && (filter.text || !x.done));
+      show(box, rest.slice(0, 50), filter.text ? "No matches." : "Nothing here yet. Add one with + New record.", r => r.tid ? todoRow(r) : row(r));
+    }
+    draw();
+    if (lens === "home") homeExtras(extra);
+  }
+  // ---------- the Journal (T3): Now, This week, Notes, Waiting; sorted by time, not by place ----------
+  const AREA = { note: "home", todo: "home", grocery: "home", car: "home", journal: "home", waiting: "home", assignment: "study", lift: "health", habit: "health", work: "work" };
+  const AREAS = [["", "All"], ["study", "School"], ["home", "Home"], ["health", "Gym"], ["work", "Restaurant"]];   // C1 step 7: place names
+  const areaOfEvent = t => /exam|final|midterm|quiz|lecture|class|chem|physics|diff|calc|study|seminar|\blab\b|homework/i.test(t) ? "study" : /^(work|shift)\b/i.test(t) ? "work" : /\bgym\b|workout|run\b/i.test(t) ? "health" : "home";
+  // What to pack, from today's events (moved here from the Town's Bag)
+  const PACK = [[/organic|o-?chem/i, ["O-Chem notebook + worksheets"]], [/diff|linear/i, ["Diff Eq notebook", "Calculator"]], [/seminar/i, ["Seminar notes"]],
+    [/^study/i, ["Laptop + charger"]], [/exam|midterm|final|quiz/i, ["Pencils + eraser", "Calculator", "Student ID", "Water bottle"]], [/meeting/i, ["Laptop + charger"]],
+    [/research|write-?up|\blab\b/i, ["Lab notebook", "Laptop + charger"]], [/\bgym\b|workout/i, ["Gym clothes", "Water bottle", "Headphones"]],
+    [/^(work|shift)\b/i, ["Work uniform", "Non-slip shoes", "Phone charger"]], [/grocer/i, ["Reusable bags"]]];
+  // ---------- Home: your bag and chores that repeat (the Town's old Bag, plus simple chore reminders) ----------
+  const BAG_KEY = "lt-bag";   // { always: [names], checked: { "yyyy-mm-dd": [names] } }, the same shape the Town's Bag used
+  let bagDay = new Date().getHours() >= 19 ? 1 : 0;   // after 7 pm the bag is for tomorrow
+  function bagLoad() { let b = {}; try { b = JSON.parse(localStorage.getItem(BAG_KEY) || "{}") || {}; } catch (e) {} return Object.assign({ always: ["Keys", "Wallet", "Phone"], checked: {} }, b); }
+  function bagSave(b) { const keep = {}; Object.keys(b.checked).sort().slice(-3).forEach(k => { keep[k] = b.checked[k]; }); b.checked = keep; try { localStorage.setItem(BAG_KEY, JSON.stringify(b)); } catch (e) {} }
+  function bagCard() {
+    const b = bagLoad(), ds = addDays(today(), bagDay), now = new Date(), ck = b.checked[ds] || [];
+    const evs = cal ? cal.evs.filter(e => !e.allDay && dayOf(e) === ds && new Date(e.end) > now).sort((a, b2) => a.start.localeCompare(b2.start)) : [];
+    const items = new Map();   // name -> what it is for
+    evs.forEach(e => PACK.forEach(([re, list]) => { if (re.test(e.title)) list.forEach(n => { const w = items.get(n) || []; const tag = e.title.replace(/^Study:\s*/, "Study ").replace(/:.*$/, ""); if (!w.includes(tag)) w.push(tag); items.set(n, w); }); }));
+    const all = [...items.keys(), ...b.always.filter(n => !items.has(n))], left = all.filter(n => !ck.includes(n)).length;
+    const toggle = (n, on) => { const set = new Set(b.checked[ds] || []); if (on) set.add(n); else set.delete(n); b.checked[ds] = [...set]; bagSave(b); list(); };
+    const day = el("div", { className: "row" }); [["Today", 0], ["Tomorrow", 1]].forEach(([l, v]) => { const x = el("button", { textContent: l, className: bagDay === v ? "main" : "" }); x.onclick = () => { bagDay = v; list(); }; day.append(x); });
+    const card = el("div", { className: "card" }, el("h2", { textContent: "Your bag \u00b7 " + (all.length - left) + " of " + all.length + " packed", style: "margin:0 0 6px" }), day,
+      el("small", { className: "muted", style: "display:block;margin:6px 0", textContent: !cal ? "Open Home \u203a Week and sign in to Google to pack from your calendar." : evs.length ? evs.map(e => e.title.replace(/^Study:\s*/, "Study ") + " " + hm(e.start)).join(" \u00b7 ") : "Nothing on the calendar " + (bagDay ? "tomorrow." : "for the rest of today.") }));
+    items.forEach((w, n) => card.append(itemRow({ title: n, sub: ["for " + w.join(", ")], done: ck.includes(n), onTick: c => toggle(n, c) })));
+    b.always.forEach(n => { const row = itemRow({ title: n, sub: ["every day"], done: ck.includes(n), onTick: c => toggle(n, c) }); const x = el("button", { textContent: "\u2715", style: "margin:0;flex:none" }); x.setAttribute("aria-label", "Remove " + n); x.onclick = () => { b.always = b.always.filter(a => a !== n); bagSave(b); list(); }; row.append(x); card.append(row); });
+    const inp = el("input", { placeholder: "Always carry\u2026 (e.g. ID card)", ariaLabel: "Add an every-day item" }), add = el("button", { textContent: "Add" });
+    const go = () => { const v = inp.value.trim(); if (!v || b.always.includes(v)) return; b.always.push(v); bagSave(b); list(); };
+    add.onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
+    card.append(el("div", { className: "row" }, inp, add));
+    return card;
+  }
+  const CHORE_EVERY = [[1, "Every day"], [2, "Every 2 days"], [3, "Every 3 days"], [7, "Every week"], [14, "Every 2 weeks"], [30, "Every month"]];
+  const CHORE_STARTERS = [["Dishes", 1], ["Take out the trash", 3], ["Laundry", 7], ["Vacuum", 7], ["Clean the bathroom", 7], ["Change the sheets", 14]];
+  async function choreCard() {
+    const t = today(), recs = (await S.all({ kind: "todo" })).filter(r => r.every && !r.done).sort((a, b) => String(a.next || "").localeCompare(String(b.next || "")));
+    const card = el("div", { className: "card" }, el("h2", { textContent: "Chores that repeat", style: "margin:0 0 6px" }));
+    const every = n => n === 1 ? "every day" : n === 7 ? "every week" : "every " + n + " days";
+    recs.forEach(r => card.append(itemRow({ title: r.title, late: !!r.next && r.next < t, tickLabel: "Done: ",
+      sub: [every(r.every), !r.next ? "" : r.next < t ? "overdue since " + fdate(r.next) : r.next === t ? "due today" : "next " + fdate(r.next)],
+      onTick: async () => { await S.put(Object.assign({}, r, { last: t, next: addDays(t, r.every), snoozed: 0 })); list(); } })));
+    if (!recs.length) {
+      card.append(el("p", { className: "muted", textContent: "Nothing set up yet. Each chore comes back on its own, so you get a reminder in the Journal." }));
+      const st = el("button", { className: "main", textContent: "Add the usual chores" });
+      st.onclick = async () => { for (const [n, d] of CHORE_STARTERS) await S.put({ kind: "todo", title: n, topic: "Chores", every: d, next: t }); list(); };
+      card.append(st);
+    }
+    const name = el("input", { placeholder: "A chore, e.g. Water the plants", ariaLabel: "New repeating chore" }), pick = el("select", { ariaLabel: "How often" });
+    CHORE_EVERY.forEach(([d, l]) => { const o = el("option", { value: d, textContent: l }); if (d === 7) o.selected = true; pick.append(o); });
+    const add = el("button", { textContent: "Add" });
+    const go = async () => { const v = name.value.trim(); if (!v) return; await S.put({ kind: "todo", title: v, topic: "Chores", every: Number(pick.value), next: t }); list(); };
+    add.onclick = go; name.onkeydown = e => { if (e.key === "Enter") go(); };
+    card.append(el("div", { className: "row" }, name, pick, add));
+    return card;
+  }
+  async function homeExtras(into) { try { into.replaceChildren(bagCard(), await choreCard()); } catch (e) { into.replaceChildren(); } }
+  let jTab = "now", jArea = "";
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const addDays = (t, n) => { const d = new Date(t + "T12:00"); d.setDate(d.getDate() + n); return ymd(d); };
+  const hm = iso => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const dayOf = e => e.allDay ? e.start.slice(0, 10) : ymd(new Date(e.start));
+  async function nowParts() {
+    const recs = await S.all(), t = today();
+    const back = (await S.all({ due: true })).filter(r => !r.done && !HIDDEN.includes(r.kind) && r.kind !== "setting");
+    const assigns = LTAssign.due(recs.filter(r => r.kind === "assignment"), t, addDays(t, 1)), todos = LTAssign.todosDue(recs, "", t), own = back.filter(r => !r.tid);
+    return { recs, back: own, assigns, todos, count: own.length + assigns.length + todos.length };   // S2: study reviews no longer count
+  }
+  function packCard() {
+    if (!cal) return null;
+    const now = new Date(), t = today();
+    const evs = cal.evs.filter(e => !e.allDay && dayOf(e) === t && new Date(e.end) > now).sort((a, b) => a.start.localeCompare(b.start));
+    for (const e of evs) {
+      const items = []; PACK.forEach(([re, list]) => { if (re.test(e.title)) list.forEach(n => { if (!items.includes(n)) items.push(n); }); });
+      if (items.length) return el("div", { className: "card", style: "border-style:dashed" }, el("div", { className: "muted", textContent: "Before you leave · " + e.title + " at " + hm(e.start) }), el("div", { textContent: items.join(", ") }));
+    }
+    return null;
+  }
+  const shown = a => !jArea || a === jArea;
+  async function journalScreen() {
+    const tabs = el("div", { className: "chips", role: "tablist" });
+    [["now", "Now"], ["week", "This week"], ["notes", "Notes"], ["wait", "Waiting"]].forEach(([k, n]) => {
+      const b = el("button", { textContent: n, role: "tab" }); b.setAttribute("aria-selected", String(jTab === k)); if (jTab === k) b.className = "main";
+      b.onclick = () => { jTab = k; journalScreen(); }; tabs.append(b); });
+    // C1 step 12: the area filter is one small control beside the date, not a second row of chips
+    const pick = el("select", { ariaLabel: "Show one area", style: "width:auto;min-height:36px;padding:4px 8px;font-size:15px" });
+    AREAS.forEach(([k, n]) => pick.append(el("option", { value: k, textContent: k ? n : "All areas", selected: jArea === k })));
+    pick.onchange = () => { jArea = pick.value; journalScreen(); };
+    const top = el("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px" },
+      el("span", { className: "muted", textContent: new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }) }), pick);
+    const body = el("div"), t = today();
+    const none = txt => el("p", { className: "muted", textContent: txt });
+    if (jTab === "now") {
+      const n = await nowParts(), pc = shown("home") || jArea === "" ? packCard() : null;
+      if (pc) body.append(pc);
+      if (shown("home")) n.todos.forEach(r => body.append(todoRow(r)));
+      if (shown("study")) n.assigns.forEach(r => body.append(assignRow(r)));
+      n.back.filter(r => shown(AREA[r.kind] || "home")).forEach(r => body.append(dueRow(r)));
+      if (!body.children.length) body.append(none(jArea ? "Nothing here right now." : "Nothing needs you right now."));
+    }
+    if (jTab === "week") {
+      const end = addDays(t, 7);
+      if (cal) {
+        const evs = cal.evs.filter(e => { const d = dayOf(e); return d >= t && d < end && shown(areaOfEvent(e.title)); }).sort((a, b) => a.start.localeCompare(b.start));
+        let day = "";
+        evs.forEach(e => { const d = dayOf(e); if (d !== day) { day = d; body.append(el("h2", { textContent: new Date(d + "T12:00").toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" }) })); }
+          body.append(el("div", { className: "card" }, el("div", { textContent: e.title }), el("small", { className: "muted", textContent: e.allDay ? "All day" : hm(e.start) + "–" + hm(e.end) }))); });
+        if (!evs.length) body.append(none("Nothing on the calendar this week."));
+      } else {
+        const go = el("button", { className: "main", textContent: "Show my calendar" }), msg = el("p", { className: "err" });
+        go.onclick = async () => { go.disabled = true; try { const from = new Date(); from.setHours(0, 0, 0, 0); const to = new Date(from); to.setDate(to.getDate() + 7);
+          cal = { from: from.toISOString(), to: to.toISOString(), evs: await LTGoogle.events(from, to, true) }; parent.postMessage({ calendar: cal }, location.origin); journalScreen(); }
+          catch (e) { msg.textContent = e.message; go.disabled = false; } };
+        body.append(el("div", { className: "card" }, el("b", { textContent: "Calendar" }), el("p", { className: "muted", textContent: "Sign in once here or in Home › Week to see this week's events." }), go, msg));
+      }
+      if (shown("home")) { const all = await S.all({ kind: "todo" }), wk = LTAssign.todosDue(all, addDays(t, 1), addDays(t, 7)), any = all.filter(r => r.tid && !r.done && !r.due && !r.isNote);
+        if (wk.length) { body.append(el("h2", { textContent: "To-dos this week" })); wk.forEach(r => body.append(todoRow(r))); }
+        if (any.length) { body.append(el("h2", { textContent: "Anytime" })); any.forEach(r => body.append(todoRow(r))); } }
+      if (shown("study")) { const as = LTAssign.due(await S.all({ kind: "assignment" }), t, addDays(t, 7)); if (as.length) { body.append(el("h2", { textContent: "Assignments due" })); as.forEach(r => body.append(assignRow(r))); } }
+      const recs = (await S.all()).filter(r => !r.done && !r.tid && r.next && r.next > t && r.next < end && r.kind !== "setting" && r.kind !== "assignment" && shown(AREA[r.kind] || "home"));
+      if (recs.length) { body.append(el("h2", { textContent: "Coming back this week" })); recs.sort((a, b) => a.next.localeCompare(b.next)).forEach(r => body.append(row(r))); }
+    }
+    if (jTab === "notes" || jTab === "wait") {
+      const kind = jTab === "notes" ? "note" : "waiting";
+      const i = el("input", { placeholder: kind === "note" ? "A quick note, one line" : "What are you waiting on?", ariaLabel: kind === "note" ? "New note" : "New waiting item" });
+      const add = el("button", { className: "main", textContent: "Add" });
+      const doAdd = async () => { const v = i.value.trim(); if (!v) return; await S.put({ kind, title: v, topic: "", since: t, done: false }); journalScreen(); };
+      add.onclick = doAdd; i.onkeydown = e => { if (e.key === "Enter") doAdd(); };
+      body.append(el("div", { className: "row" }, i, add));
+      if (kind === "note" && shown("home")) (await S.all({ kind: "todo" })).filter(r => r.tid && r.isNote && !r.done).forEach(r => body.append(todoRow(r)));
+      const items = (await S.all({ kind })).filter(r => !r.done && shown(AREA[r.kind] || "home"));
+      // C1 step 12: notes and waiting items use the same row as everything else: tick it when it's done
+      items.forEach(r => body.append(itemRow({ title: r.title, sub: [r.since ? (kind === "note" ? "added " : "since ") + fdate(r.since) : ""],
+        onTick: async checked => { if (!checked) return; await S.put(Object.assign({}, r, { done: true, finished: t })); setTimeout(journalScreen, 350); } })));
+      if (!items.length) body.append(none(kind === "note" ? "No notes. They're for one-line reminders; times and dates go on the calendar." : "Nothing you're waiting on."));
+    }
+    main.replaceChildren(top, ...(todoNote ? [el("p", { className: "err", textContent: todoNote })] : []), tabs, body);
+    postDue(); bgSync();
+  }
+
+  // ---------- assignments (T4): Canvas -> Sheet -> bridge -> here; ticks go back the same way ----------
+  // The bridge is a tiny Apps Script web app (life-tracker/bridge) that can only list assignments and tick them.
+  // Its address and secret code are saved inside this encrypted store, never in the app's public code.
+  const BRIDGE_URL = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+  const bridgeSetting = async () => (await S.all({ kind: "setting" })).find(x => x.title === "Assignments bridge") || null;
+  async function bridgeCall(set, body) {
+    let j;
+    try { const r = await fetch(set.url, { method: "POST", body: JSON.stringify(Object.assign({ code: set.code }, body)) }); j = await r.json(); }   // sent as plain text: no extra preflight request
+    catch (e) { throw new Error("Couldn't reach the bridge. Your ticks are saved here and will sync next time."); }
+    if (!j || !j.ok) throw new Error(j && j.error === "not allowed" ? "The bridge didn't accept the code. Run connectCode in the bridge and paste it again."
+      : j && j.error === "unknown request" ? "OLD_BRIDGE" : ((j && j.error) || "The bridge didn't answer."));
+    return j;
+  }
+  let lastPull = 0, lastTry = 0, syncing = null, syncNote = "", todoNote = "";
+  // One trip to the bridge brings both your assignments and your Sheet to-dos (C1). Ticks made here go first.
+  async function syncAssignments(force) {
+    const set = await bridgeSetting();
+    if (!set) return { connected: false, changed: false };
+    if (syncing) return syncing;
+    lastTry = Date.now();
+    syncing = (async () => {
+      let changed = false, remote = null, todos = null;
+      try {
+        for (const r of (await S.all({ kind: "assignment" })).filter(x => x.sync)) {
+          try { remote = (await bridgeCall(set, { op: "done", id: r.aid, done: !!r.done })).assignments; }
+          catch (e) { if (!/not in the sheet/i.test(e.message)) throw e; }
+          await S.put(Object.assign({}, r, { sync: null })); changed = true;
+        }
+        if (!remote && (force || Date.now() - lastPull > 5 * 60e3)) remote = (await bridgeCall(set, { op: "list" })).assignments;
+        if (remote) {
+          const m = LTAssign.merge(await S.all({ kind: "assignment" }), remote);
+          for (const x of m.put) await S.put(x);
+          for (const x of m.drop) await S.remove(x.id);
+          changed = changed || m.put.length + m.drop.length > 0;
+        }
+        try {   // Sheet to-dos: an older bridge doesn't know them yet, and that mustn't stop assignments
+          for (const r of (await S.all({ kind: "todo" })).filter(x => x.tid && x.sync)) {
+            try { todos = (await bridgeCall(set, { op: "todo", key: r.tid, done: !!r.done })).todos; }
+            catch (e) {
+              if (!/not in the sheet/i.test(e.message)) throw e;
+              // an old row may have been given an Id since: find it by its words and date, then send again
+              const now = (await bridgeCall(set, { op: "todos" })).todos || [], same = now.find(t => t.task === r.title && (t.date || null) === (r.due || null));
+              if (same) todos = (await bridgeCall(set, { op: "todo", key: same.key, done: !!r.done })).todos;
+            }
+            await S.put(Object.assign({}, r, { sync: null })); changed = true;
+          }
+          if (!todos && (force || remote)) todos = (await bridgeCall(set, { op: "todos" })).todos;
+          if (todos) {
+            const m = LTAssign.mergeTodos(await S.all({ kind: "todo" }), todos);
+            for (const x of m.put) await S.put(x);
+            for (const x of m.drop) await S.remove(x.id);
+            changed = changed || m.put.length + m.drop.length > 0;
+          }
+          todoNote = "";
+        } catch (e) { todoNote = e.message === "OLD_BRIDGE" ? "Paste the new bridge code (bridge/Code.js) into your bridge to bring in your Sheet to-dos." : e.message; }
+        if (remote) lastPull = Date.now();
+        syncNote = "Synced " + new Date(lastPull || Date.now()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        return { connected: true, changed };
+      } catch (e) { syncNote = e.message === "OLD_BRIDGE" ? "The bridge needs its new code." : e.message; return { connected: true, changed, err: syncNote }; }
+    })();
+    try { return await syncing; } finally { syncing = null; }
+  }
+  // Sync in the background, then redraw if something changed (not while you're typing)
+  function bgSync(force) {
+    syncAssignments(force).then(r => { if ((r.changed || force || (r.err && lens === "assignments")) && (lens === "journal" || lens === "assignments") && S.unlocked && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) list(); });
+  }
+  // ---------- one row for anything you finish (C1 step 2) ----------
+  // Tick to finish. "Later" (only where a thing can come back) brings it back in 3 days, next week or next month.
+  // Assignments, Sheet to-dos and records coming back all use this row, in the Journal and the buildings.
+  const KIND_NAME = { note: "Note", todo: "To-do", lift: "Lift", habit: "Habit", journal: "Journal entry", grocery: "Grocery", car: "Car", work: "Work",
+    waiting: "Waiting", assignment: "Assignment" };
+  const fdate = d => !d ? "" : d === today() ? "today" : new Date(d + "T12:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  function itemRow(o) {   // { title, sub: [..], late, done, waiting, onTick(checked), onLater(days), tickLabel }
+    const box = el("input", { type: "checkbox", checked: !!o.done, style: "width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--accent)" });
+    box.setAttribute("aria-label", (o.done ? "Mark not done: " : (o.tickLabel || "Mark done: ")) + o.title);
+    box.onchange = () => o.onTick(box.checked);
+    const sub = (o.sub || []).filter(Boolean).concat(o.waiting ? ["waiting to sync"] : []).join(" \u00b7 ");
+    const text = el("span", { style: "flex:1;min-width:0" }, el("span", { textContent: o.title, style: "display:block;overflow-wrap:anywhere;" + (o.done ? "text-decoration:line-through;opacity:.6" : "") }),
+      sub ? el("small", { className: "muted", style: "display:block;color:" + (o.late ? "var(--warn)" : "var(--muted)"), textContent: sub }) : "");
+    const rowEl = el("div", { className: "card", style: "display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0" },
+      el("label", { style: "flex:1;display:flex;gap:12px;align-items:center;margin:0;color:inherit;font-size:16px;min-width:0" }, box, text));
+    if (o.onLater) {
+      const menu = el("div", { style: "flex-basis:100%;display:none;gap:6px;flex-wrap:wrap" });
+      [[3, "In 3 days"], [7, "Next week"], [30, "Next month"]].forEach(([n, label]) => { const b = el("button", { textContent: label, style: "margin:0" }); b.onclick = () => o.onLater(n); menu.append(b); });
+      const later = el("button", { textContent: "Later", style: "margin:0;flex:none" }); later.setAttribute("aria-expanded", "false");
+      later.onclick = () => { const open = menu.style.display === "none"; menu.style.display = open ? "flex" : "none"; later.setAttribute("aria-expanded", String(open)); };
+      rowEl.append(later, menu);
+    }
+    return rowEl;
+  }
+  const clock = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return t || ""; const h = +m[1]; return (h % 12 || 12) + ":" + m[2] + (h < 12 ? " AM" : " PM"); };
+  const dueText = r => !r.due ? "No due date" : fdate(r.due) + (r.time ? " " + clock(r.time) : "");
+  const sync = (r, checked) => { S.put(Object.assign({}, r, { done: checked, sync: Date.now() })).then(() => { list(); bgSync(); }); };
+  function assignRow(r) {
+    const late = !r.done && r.due && r.due < today();
+    return itemRow({ title: r.title, sub: [r.cls || "Study", (late ? "overdue \u00b7 " : "due ") + dueText(r)], late, done: r.done, waiting: r.sync, onTick: c => sync(r, c) });
+  }
+  function todoRow(r) {   // a to-do from your Sheet: saved here first, then in the Sheet
+    const late = !r.done && r.due && r.due < today();
+    return itemRow({ title: r.title, sub: [r.isNote ? "Sticky note" : "To-do", r.due ? (late ? "overdue \u00b7 " : "") + dueText(r) : (r.isNote ? "" : "anytime")], late, done: r.done, waiting: r.sync, onTick: c => sync(r, c) });
+  }
+  async function assignScreen() {
+    const set = await bridgeSetting();
+    if (!set) {
+      const go = el("button", { className: "main", textContent: "Connect in Settings" }); go.onclick = openSettings;
+      main.replaceChildren(el("p", { textContent: "Connect your bridge once to see your Canvas assignments and Sheet to-dos here and tick them off." }), go);
+      return;
+    }
+    const all = await S.all({ kind: "assignment" }), t = today(), soon = LTAssign.due(all, t, addDays(t, 7));
+    const later = all.filter(r => r.akind === "task" && !r.done && !soon.includes(r)).sort((a, b) => String(a.due || "9").localeCompare(String(b.due || "9")));
+    const done = all.filter(r => r.akind === "task" && r.done).sort((a, b) => String(b.due || "").localeCompare(String(a.due || ""))).slice(0, 15);
+    const exams = all.filter(r => r.akind === "exam" && r.due && r.due >= t).sort((a, b) => a.due.localeCompare(b.due));
+    const refresh = el("button", { textContent: "Refresh" }); refresh.onclick = () => { refresh.disabled = true; refresh.textContent = "Refreshing…"; bgSync(true); };
+    const off = el("button", { textContent: "Disconnect" });
+    off.onclick = async () => { if (!off.dataset.sure) { off.dataset.sure = 1; off.textContent = "Tap again to disconnect (your ticks stay here)"; return; } const x = await bridgeSetting(); if (x) await S.remove(x.id); assignScreen(); };
+    const sec = (h, rows, none) => [el("h2", { textContent: h }), ...(rows.length ? rows : [el("p", { className: "muted", textContent: none })])];
+    // For Claude: a quick-add box. The row lands in the "For Claude" tab of your Sheet for the weekly plan.
+    const ci = el("input", { type: "text", placeholder: "Something for Claude to plan for", maxLength: 300, autocomplete: "off", ariaLabel: "Item for Claude" });
+    const cn = el("input", { type: "text", placeholder: "Notes (optional)", maxLength: 1000, autocomplete: "off", ariaLabel: "Notes for Claude" });
+    const cb = el("button", { className: "main", textContent: "Send to Claude" }), cm = el("p", { className: "muted" });
+    cb.onclick = async () => {
+      if (!ci.value.trim()) return (cm.textContent = "Type something to send first.");
+      cb.disabled = true; cm.textContent = "Sending…";
+      try {
+        const j = await bridgeCall(set, { op: "claude", item: ci.value.trim(), notes: cn.value.trim() });
+        ci.value = ""; cn.value = ""; cm.textContent = "Sent. " + (j.waiting || 1) + " waiting for Claude's next plan.";
+      } catch (e) { cm.textContent = e.message === "OLD_BRIDGE" ? "Paste the new bridge code (bridge/Code.js) into your bridge to use this." : e.message; }   // the text stays in the box
+      cb.disabled = false;
+    };
+    const claudeBox = el("div", { className: "card" }, el("b", { textContent: "For Claude" }), ci, cn, cb, cm);
+    main.replaceChildren(el("p", { className: "muted", textContent: syncNote || "Checking for changes…" }), refresh, claudeBox,
+      ...sec("Due this week", soon.map(assignRow), "Nothing due in the next 7 days."),
+      ...(exams.length ? sec("Exams", exams.map(r => el("div", { className: "card" }, el("b", { textContent: r.title }), el("small", { className: "muted", style: "display:block", textContent: (r.cls || "") + " · " + dueText(r) }))), "") : []),
+      ...(later.length ? sec("Later", later.map(assignRow), "") : []),
+      ...(done.length ? sec("Done recently", done.map(assignRow), "") : []));
+    postDue(); if (!syncing && Date.now() - lastTry > 5 * 60e3) bgSync();   // lastTry, not lastPull: a failed sync waits too, so it never loops
+  }
+
+  function row(r) {
+    const b = el("button", { className: "rec" }); b.append(r.title || "(untitled)", el("small", { textContent: [KIND_NAME[r.kind] || r.kind, r.topic, r.next ? "back " + fdate(r.next) : "", r.done ? "done" : ""].filter(Boolean).join(" · ") }));
+    b.onclick = () => edit(r); return b;
+  }
+  // A record that's back today: tick when it's finished, or Later to bring it back. Each "later" is counted,
+  // so a record you keep putting off is easy to spot.
+  function dueRow(r) {
+    return itemRow({ title: r.title || "(untitled)", sub: [KIND_NAME[r.kind] || r.kind, r.next && r.next < today() ? "since " + fdate(r.next) : "back today", (r.snoozed || 0) >= 3 ? "put off " + r.snoozed + " times: still worth keeping?" : ""],
+      late: (r.snoozed || 0) >= 3,
+      onTick: async () => { await S.put(r.every ? Object.assign({}, r, { last: today(), next: addDays(today(), r.every), snoozed: 0 }) : Object.assign({}, r, { done: true, next: null, finished: today() })); list(); },
+      onLater: async n => { const d = new Date(); d.setDate(d.getDate() + n); await S.put(Object.assign({}, r, { next: ymd(d), snoozed: (r.snoozed || 0) + 1 })); list(); } });
+  }
+  function edit(r) {
+    const f = { title: el("input", { value: r.title || "" }), topic: el("input", { value: r.topic || "", placeholder: "What it's about, e.g. O-Chem, Car, Rent" }),
+      kind: el("select"), next: el("input", { type: "date", value: r.next || "" }), body: el("textarea", { value: r.body || "" }) };
+    KINDS.forEach(k => f.kind.append(el("option", { value: k, textContent: KIND_NAME[k] || k, selected: k === (r.kind || "note") })));
+    const extra = el("div"), xf = {};
+    const drawExtra = () => { extra.replaceChildren(); Object.keys(xf).forEach(k => delete xf[k]);
+      (FIELDS[f.kind.value] || []).forEach(([k, label, type]) => {
+        const i = type === "checkbox" ? el("input", { type, checked: !!r[k], style: "width:auto;min-height:0" }) : el("input", { type, value: r[k] == null ? "" : r[k], step: type === "number" ? "any" : undefined });
+        xf[k] = i; extra.append(type === "checkbox" ? el("label", { style: "display:flex;gap:10px;align-items:center" }, i, el("span", { textContent: label })) : el("div", {}, el("label", { textContent: label }), i));
+      }); };
+    f.kind.onchange = drawExtra; drawExtra();
+    const doneBox = el("input", { type: "checkbox", checked: !!r.done, style: "width:auto;min-height:0" });
+    const save = el("button", { className: "main", textContent: "Save" }), back = el("button", { textContent: "Back" }), del = el("button", { textContent: "Delete" });
+    save.onclick = async () => {
+      const more = {};
+      Object.entries(xf).forEach(([k, i]) => { more[k] = i.type === "checkbox" ? i.checked : i.type === "number" ? (i.value === "" ? null : Number(i.value)) : (i.value || null); });
+      await S.put(Object.assign({}, r, more, { title: f.title.value.trim(), topic: f.topic.value.trim(), kind: f.kind.value, next: f.next.value || null, body: f.body.value, done: doneBox.checked })); list();
+    };
+    back.onclick = () => list();
+    del.onclick = async () => { if (del.dataset.sure) { await S.remove(r.id); list(); } else { del.dataset.sure = 1; del.textContent = "Tap again to delete for good"; } };
+    main.replaceChildren(el("h1", { textContent: r.id ? "Edit record" : "New record" }),
+      el("label", { textContent: "Title" }), f.title, el("div", { className: "row" }, el("div", {}, el("label", { textContent: "Type" }), f.kind), el("div", {}, el("label", { textContent: "Bring it back on (optional)" }), f.next)),
+      extra, el("label", { style: "display:flex;gap:10px;align-items:center" }, doneBox, el("span", { textContent: "Done" })), el("label", { textContent: "About (optional)" }), f.topic, el("label", { textContent: "Notes" }), f.body, el("div", {}, save, back, r.id ? del : ""));
+    f.title.focus();
+  }
+  function today() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  // Money left this app on 2026-12-12 and returns in the native app. The Bank door stays, as a closed sign.
+  async function bankScreen() {
+    main.replaceChildren(el("div", { className: "card" }, el("b", { textContent: "Money isn't in this app for now" }),
+      el("p", { className: "muted", textContent: "It comes back in the next version of the app. What you saved earlier is still on this phone, untouched. To learn about money meanwhile, open Financial Literacy in Study." })));
+  }
+  // ---------- Health (C1 step 5): log a lift, tick today's habits, see recent lifts ----------
+  function streakOf(days, t) {   // days in a row up to today (or up to yesterday, if today isn't ticked yet)
+    const set = new Set(days || []); let d = set.has(t) ? t : addDays(t, -1), n = 0;
+    while (set.has(d)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+  // ---------- Gym: split, today's workout, machines (the Town's old Gym sheet, now in the Gym screen) ----------
+  const GYM_SPLITS = {
+    bro: ["Bro split", [["Back & Biceps", ["back", "biceps"]], ["Chest & Triceps", ["chest", "triceps"]], ["Hamstrings & Glutes", ["hamstrings", "glutes"]], ["Shoulders", ["shoulders"]], ["Quads & Calves", ["quads", "calves"]], ["Arms", ["biceps", "triceps", "forearms"]]]],
+    ppl: ["Push / Pull / Legs", [["Push", ["chest", "shoulders", "triceps"]], ["Pull", ["back", "biceps", "forearms"]], ["Hamstrings & Glutes", ["hamstrings", "glutes"]], ["Quads & Calves", ["quads", "calves", "core"]]]],
+    ul: ["Upper / Lower", [["Upper", ["chest", "back", "shoulders", "biceps", "triceps", "forearms"]], ["Hamstrings & Glutes", ["hamstrings", "glutes", "core"]], ["Upper", ["chest", "back", "shoulders", "biceps", "triceps", "forearms"]], ["Quads & Calves", ["quads", "calves", "core"]]]]
+  };
+  // [muscle, machine, max in lb (null = not set), note]; the maxes you entered on 11/4
+  const GYM_MACHINES = [
+    ["hamstrings", "Seated curl", 115], ["calves", "Calf extensions", 175], ["quads", "Squats", 45, "each side"], ["quads", "Leg press", 145], ["quads", "Leg extensions", 150],
+    ["glutes", "Hip abduction", null], ["glutes", "Hip adduction", 125], ["quads", "Linear leg press", null, "3\u00d745 + 1\u00d725 plates"],
+    ["back", "Row", 130], ["back", "Pulldown", 105], ["back", "Rear deltoid", 85], ["back", "Pull-ups", null],
+    ["biceps", "Curls", 65], ["biceps", "Seated curls", 50],
+    ["chest", "Chest press", 120], ["chest", "Bench press", 30, "each side"], ["chest", "Incline dumbbell press", 35, "each"], ["chest", "Seated dip", 110], ["chest", "Pectoral fly", 85],
+    ["triceps", "Tricep pulldown", 17.5], ["triceps", "Cable lateral raise", 2, "as entered"], ["triceps", "Tricep press", 115],
+    ["shoulders", "Shoulder press", 80], ["shoulders", "Cable shoulder", 3, "as entered"], ["shoulders", "Cable shoulder (front)", 12.5], ["shoulders", "Cable shoulder (back)", 12.5, "+1"], ["shoulders", "Lateral raise", 50],
+    ["forearms", "Forearm curl", 50]
+  ];
+  const MUSCLE_NAME = { back: "Back", biceps: "Biceps", chest: "Chest", triceps: "Triceps", hamstrings: "Hamstrings", glutes: "Glutes", quads: "Quads", calves: "Calves", shoulders: "Shoulders", forearms: "Forearms", core: "Core" };
+  function gymPlan(lifts, habits, t, pick, redraw) {
+    let key = "bro"; try { key = localStorage.getItem("lt-gym-split") || "bro"; } catch (e) {}
+    if (!GYM_SPLITS[key]) key = "bro";
+    const days = GYM_SPLITS[key][1];
+    // a gym session = a day with a lift logged, or a day ticked on a Gym habit
+    const sessions = new Set(lifts.map(l => l.date).filter(Boolean));
+    habits.concat([]).forEach(h => { if (/gym/i.test(h.title)) (h.days || []).forEach(d => sessions.add(d)); });
+    const doneToday = sessions.has(t), before = [...sessions].filter(d => d < t).length;
+    const idx = (before % days.length), show = days[idx];
+    const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 6);
+    const wk = [...sessions].filter(d => d >= ymd(weekAgo) && d <= t).length;
+    const pickSplit = el("select", { ariaLabel: "Workout split" });
+    Object.entries(GYM_SPLITS).forEach(([k, v]) => { const o = el("option", { value: k, textContent: v[0] }); if (k === key) o.selected = true; pickSplit.append(o); });
+    pickSplit.onchange = () => { try { localStorage.setItem("lt-gym-split", pickSplit.value); } catch (e) {} redraw(); };
+    const box = el("div", { className: "card" }, el("h2", { textContent: (doneToday ? "Done today: " : "Next up: ") + show[0], style: "margin:0 0 4px" }),
+      el("small", { className: "muted", style: "display:block;margin-bottom:6px", textContent: wk + (wk === 1 ? " session" : " sessions") + " in the last 7 days" }), pickSplit);
+    const lastOf = name => lifts.find(l => l.title.toLowerCase() === name.toLowerCase());
+    show[1].forEach(mu => {
+      box.append(el("h3", { textContent: MUSCLE_NAME[mu] || mu, style: "margin:10px 0 4px" }));
+      GYM_MACHINES.filter(m => m[0] === mu).forEach(m => {
+        const l = lastOf(m[1]), w = l ? l.weight : m[2];
+        const sub = l ? [l.weight != null ? l.weight + " lb" : "", l.reps ? "\u00d7 " + l.reps : "", l.date ? fdate(l.date) : ""].filter(Boolean).join(" ")
+                      : (m[2] != null ? "max " + m[2] + " lb" + (m[3] ? " (" + m[3] + ")" : "") : (m[3] || "no max yet"));
+        const b = el("button", { type: "button", style: "display:flex;justify-content:space-between;width:100%;text-align:left;min-height:44px;padding:6px 10px;margin:3px 0;background:var(--paper);border:1px solid var(--line);border-radius:10px" }, el("b", { textContent: m[1] }), el("small", { className: "muted", textContent: sub }));
+        b.onclick = () => pick(m[1]); box.append(b);
+      });
+    });
+    box.append(el("small", { className: "muted", style: "display:block;margin-top:6px", textContent: "Tap a machine to fill the log below." }));
+    return box;
+  }
+  async function healthScreen() {
+    const recs = await S.all(), t = today();
+    const lifts = recs.filter(r => r.kind === "lift").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const habits = recs.filter(r => r.kind === "habit" && !r.done).sort((a, b) => a.title.localeCompare(b.title));
+    const names = [...new Set(lifts.map(l => l.title).filter(Boolean))], dl = el("datalist", { id: "liftnames" });
+    names.forEach(n => dl.append(el("option", { value: n })));
+    const ex = el("input", { placeholder: "Exercise, e.g. Bench press", ariaLabel: "Exercise", autocomplete: "off" }); ex.setAttribute("list", "liftnames");
+    const wt = el("input", { type: "number", step: "any", inputMode: "decimal", placeholder: "Weight (lb)", ariaLabel: "Weight in pounds" });
+    const rp = el("input", { type: "number", inputMode: "numeric", placeholder: "Reps", ariaLabel: "Reps" });
+    const last = el("p", { className: "muted", style: "margin:4px 0" }), save = el("button", { className: "main", textContent: "Log it" }), msg = el("p", { className: "err" });
+    ex.oninput = () => { const l = lifts.find(x => x.title.toLowerCase() === ex.value.trim().toLowerCase()); last.textContent = l ? "Last time: " + [l.weight != null ? l.weight + " lb" : "", l.reps ? "\u00d7 " + l.reps : "", l.date ? fdate(l.date) : ""].filter(Boolean).join(" ") : ""; };
+    save.onclick = async () => { const n = ex.value.trim(); if (!n) return (msg.textContent = "Which exercise?"); if (wt.value === "") return (msg.textContent = "Add the weight.");
+      await S.put({ kind: "lift", title: n, topic: "Lifts", weight: Number(wt.value), reps: rp.value === "" ? null : Number(rp.value), date: t }); list(); };
+    const log = el("div", { className: "card" }, el("h2", { textContent: "Log a lift", style: "margin:0 0 6px" }), ex, dl, last, el("div", { className: "row" }, wt, rp), save, msg);
+    const habitRow = h => { const days = h.days || [], on = days.includes(t), n = streakOf(days, t);
+      return itemRow({ title: h.title, sub: ["Habit", n ? n + "-day streak" : "", h.goal ? "goal " + h.goal + " a week" : ""], done: on,
+        onTick: async c => { const d = new Set(days); if (c) d.add(t); else d.delete(t); await S.put(Object.assign({}, h, { days: [...d].sort().slice(-400) })); list(); } }); };
+    const hi = el("input", { placeholder: "A new habit", ariaLabel: "New habit" }), ha = el("button", { textContent: "Add" });
+    const addHabit = async () => { const v = hi.value.trim(); if (!v) return; await S.put({ kind: "habit", title: v, topic: "", days: [] }); list(); };
+    ha.onclick = addHabit; hi.onkeydown = e => { if (e.key === "Enter") addHabit(); };
+    const liftRow = l => el("div", { className: "card" }, el("b", { textContent: l.title }), el("small", { className: "muted", style: "display:block", textContent: [l.weight != null ? l.weight + " lb" : "", l.reps ? "\u00d7 " + l.reps : "", l.date ? fdate(l.date) : ""].filter(Boolean).join(" \u00b7 ") }));
+    // Gym step: your split, today's workout, and your machines with their last weight (first set from your 11/4 list)
+    const plan = gymPlan(lifts, habits, t, name => { ex.value = name; ex.oninput(); const m = GYM_MACHINES.find(x => x[1] === name), l = lifts.find(x => x.title.toLowerCase() === name.toLowerCase()); const w = l ? l.weight : m && m[2]; wt.value = w != null ? w : ""; rp.focus(); }, () => healthScreen());
+    main.replaceChildren(plan, log, el("h2", { textContent: "Habits today" }), ...(habits.length ? habits.map(habitRow) : [el("p", { className: "muted", textContent: "No habits yet." })]),
+      el("div", { className: "row" }, hi, ha), el("h2", { textContent: "Recent lifts" }), ...(lifts.length ? lifts.slice(0, 15).map(liftRow) : [el("p", { className: "muted", textContent: "No lifts logged yet." })]));
+  }
+
+  // ---------- Work (C1 step 5): your shifts from the calendar, and work notes ----------
+  async function workScreen() {
+    const t = today(), body = [];
+    body.push(el("h2", { textContent: "Shifts", style: "margin-top:4px" }));
+    if (cal) {
+      const shifts = cal.evs.filter(e => !e.allDay && /^(work|shift)\b/i.test(e.title) && dayOf(e) >= t).sort((a, b) => a.start.localeCompare(b.start));
+      shifts.forEach(e => { const endsNext = dayOf({ start: e.end }) !== dayOf(e);
+        body.push(el("div", { className: "card" }, el("b", { textContent: (dayOf(e) === t ? "Today" : fdate(dayOf(e))) + " \u00b7 " + hm(e.start) + "\u2013" + hm(e.end) }),
+          el("small", { className: "muted", style: "display:block", textContent: [e.title, endsNext ? "ends " + fdate(dayOf({ start: e.end })) + " " + hm(e.end) : ""].filter(Boolean).join(" \u00b7 ") }))); });
+      if (!shifts.length) body.push(el("p", { className: "muted", textContent: "No shifts on the calendar this week." }));
+    } else {
+      const go = el("button", { textContent: "Open Home \u203a Week" }); go.onclick = () => parent.postMessage({ open: "plan" }, location.origin);
+      body.push(el("p", { className: "muted", textContent: "Your shifts come from Google Calendar. Sign in on Home \u203a Week and they show here too." }), go);
+    }
+    const notes = (await S.all({ kind: "work" })).filter(r => !r.done);
+    const wi = el("input", { placeholder: "A work note or task, one line", ariaLabel: "New work note" }), wa = el("button", { textContent: "Add" });
+    const addNote = async () => { const v = wi.value.trim(); if (!v) return; await S.put({ kind: "work", title: v, topic: "Work", since: t }); list(); };
+    wa.onclick = addNote; wi.onkeydown = e => { if (e.key === "Enter") addNote(); };
+    body.push(el("h2", { textContent: "Work notes" }), ...notes.map(r => itemRow({ title: r.title, sub: ["Work", r.next ? "back " + fdate(r.next) : ""],
+      onTick: async () => { await S.put(Object.assign({}, r, { done: true, finished: t })); list(); } })), el("div", { className: "row" }, wi, wa));
+    main.replaceChildren(...body);
+  }
+
+  // Bring in the old Life Tracker data from the Google Sheet (read-only). The link is used once and not saved.
+  function importScreen(mode) {
+    const TABS = LTImport.TABS;
+    const link = el("input", { type: "url", placeholder: "Paste the Life Tracker Sheet's link", autocomplete: "off" });
+    const done = el("input", { type: "checkbox", id: "incdone" }), err = el("p", { className: "err" }), out = el("div");
+    const read = el("button", { className: "main", textContent: "Read the Sheet" }), back = el("button", { textContent: "Back" });
+    back.onclick = () => list();
+    read.onclick = async () => {
+      err.textContent = ""; out.replaceChildren();
+      const id = LTImport.sheetId(link.value); if (!id) return (err.textContent = "That doesn't look like a Google Sheets link.");
+      read.disabled = true; read.textContent = "Reading…";
+      let found;
+      try { const tabs = await LTGoogle.sheetTabs(id, Object.keys(TABS)); found = LTImport.toRecords(tabs, { includeDone: done.checked }); }
+      catch (e) { err.textContent = e.message; read.disabled = false; read.textContent = "Read the Sheet"; return; }
+      read.disabled = false; read.textContent = "Read again";
+      const boxes = {};
+      Object.entries(TABS).forEach(([name, t]) => {
+        const recs = found[name], cb = el("input", { type: "checkbox", checked: !!(recs && recs.length), disabled: !(recs && recs.length) });
+        boxes[name] = cb;
+        out.append(el("label", { style: "display:flex;gap:10px;align-items:center;color:inherit;font-size:16px" }, cb,
+          el("span", { textContent: t.label + ": " + (recs === null ? "tab not found" : recs.length + " to bring in") })));
+      });
+      const go = el("button", { className: "main", textContent: "Bring them in" });
+      go.onclick = async () => {
+        go.disabled = true; let n = 0;
+        for (const name of Object.keys(boxes)) if (boxes[name].checked) n += await LTImport.importInto(S, found[name]);
+        out.replaceChildren(el("p", { textContent: n + " record" + (n === 1 ? "" : "s") + " brought in. Anything already here was skipped, so running it again is safe. The Sheet was not changed." }));
+      };
+      out.append(el("p", { className: "muted", textContent: "Nothing in the Sheet is changed." }), go);
+    };
+    main.replaceChildren(el("h1", { textContent: "Bring in old data" }),
+      el("p", { textContent: "Copies your to-dos, sticky notes, groceries, gym history, habits and Field Notebook notes" + " from the Life Tracker Sheet into this encrypted store. Google asks once to let the app read your spreadsheets; it only reads, and the link isn't saved." }),
+      link, el("label", { style: "display:flex;gap:10px;align-items:center" }, done, el("span", { textContent: "Also bring in finished items" })), err, read, back, out);
+    link.focus();
+  }
+  // ---------- the app's one search (C1 step 6): your records, answered only while unlocked ----------
+  const VIEW_OF = { assignment: "assignments", note: "journal", waiting: "journal", lift: "health", habit: "health", work: "work", todo: "home", grocery: "home", car: "home", journal: "records" };
+  async function searchRecords(q) {
+    if (!S.unlocked) return { recordHits: null, locked: true, q };
+    if (!String(q).trim()) return { recordHits: [], q };
+    const hits = (await S.all({ text: q })).filter(r => r.kind !== "setting" && !HIDDEN.includes(r.kind)).slice(0, 8).map(r => ({
+      t: r.title || "(untitled)", sub: [KIND_NAME[r.kind] || r.kind, r.due ? fdate(r.due) : r.next ? "back " + fdate(r.next) : "", r.done ? "done" : ""].filter(Boolean).join(" \u00b7 "),
+      view: r.tid ? "journal" : VIEW_OF[r.kind] || "records", id: r.id }));
+    return { recordHits: hits, q };
+  }
+
+  // ---------- Settings: the Town Hall basement (C1 step 3) ----------
+  // Everything you set up once or rarely touch: this device's store and backups, connections, bringing in old data.
+  const openSettings = () => parent.postMessage({ open: "settings" }, location.origin);
+  async function settingsScreen() {
+    const sec = (title, ...kids) => el("div", { className: "card" }, el("h2", { textContent: title, style: "margin:0 0 6px" }), ...kids);
+    const note = t => el("p", { className: "muted", textContent: t, style: "margin:4px 0" });
+    // 1. this device
+    const save = el("button", { className: "main", textContent: "Save a backup" }); save.onclick = saveBackup;
+    const file = el("input", { type: "file", accept: "application/json,.json", style: "display:none" }), restore = el("button", { textContent: "Bring in a backup" }), rmsg = el("p", { className: "err" });
+    restore.onclick = () => file.click();
+    file.onchange = async () => {
+      const f = file.files[0]; if (!f) return;
+      let text; try { text = await f.text(); const b = JSON.parse(text); if (b.app !== "life-tracker") throw 0; } catch (e) { rmsg.textContent = "That file isn't a Life Tracker backup."; return; }
+      if (!restore.dataset.sure) { restore.dataset.sure = 1; restore.textContent = "Tap again: this replaces everything on this device"; rmsg.textContent = "The records here will be replaced by the backup's."; file.value = ""; return; }
+      try { await S.importBackup(text); postDue(); list(); } catch (e) { rmsg.textContent = "Couldn't bring it in: " + e.message; }
+    };
+    const device = sec("Your records on this device",
+      note("Your records are kept in this browser on this device, with no passphrase. Your phone, your computer, a Safari tab and the home-screen app each keep their own copy; nothing moves between them by itself."),
+      note("To use the same records somewhere else: save a backup here, then bring it in there."),
+      el("div", {}, save, restore, file), rmsg);
+    // 2. connections
+    const bset = await bridgeSetting(), bridgeBox = el("div");
+    if (bset) {
+      const rf = el("button", { className: "main", textContent: "Refresh now" }), off = el("button", { textContent: "Disconnect" });
+      rf.onclick = async () => { rf.disabled = true; rf.textContent = "Refreshing…"; await syncAssignments(true); settingsScreen(); };
+      off.onclick = async () => { if (!off.dataset.sure) { off.dataset.sure = 1; off.textContent = "Tap again to disconnect (your ticks stay here)"; return; } await S.remove(bset.id); settingsScreen(); };
+      bridgeBox.append(note("Connected. " + (syncNote || "Not synced yet in this visit.") + (todoNote ? " " + todoNote : "")), rf, off);
+    } else {
+      const u = el("input", { type: "url", placeholder: "https://script.google.com/macros/s/…/exec", autocomplete: "off", ariaLabel: "Bridge Web app URL" });
+      const c = el("input", { type: "password", placeholder: "The code from connectCode", autocomplete: "off", ariaLabel: "Bridge code" });
+      const go = el("button", { className: "main", textContent: "Connect" }), msg = el("p", { className: "err" });
+      go.onclick = async () => {
+        const url = u.value.trim(), code = c.value.trim();
+        if (!BRIDGE_URL.test(url)) return (msg.textContent = "Paste the bridge's Web app URL: it starts with https://script.google.com/macros/s/ and ends in /exec.");
+        if (!/^[\w-]{20,}$/.test(code)) return (msg.textContent = "That code looks too short. Copy it again from the bridge's log.");
+        go.disabled = true; go.textContent = "Connecting…";
+        await S.put({ kind: "setting", title: "Assignments bridge", url, code });
+        const r = await syncAssignments(true);
+        if (r.err) { const bad = await bridgeSetting(); if (bad) await S.remove(bad.id); msg.textContent = r.err; go.disabled = false; go.textContent = "Connect"; return; }
+        settingsScreen();
+      };
+      bridgeBox.append(note("Set up the bridge first (life-tracker/bridge/SETUP.md), then paste its Web app URL and code. Saved encrypted on this device."), u, c, msg, go);
+    }
+    const conns = sec("Connections",
+      el("h3", { textContent: "Assignments and to-dos (bridge)", style: "margin:8px 0 4px;font-size:16px" }), bridgeBox,
+      el("h3", { textContent: "Google Calendar", style: "margin:14px 0 4px;font-size:16px" }), note("Sign in on Home › Week. Google keeps that sign-in for the visit only, so it may ask again another day."));
+    // 3. bringing in old data
+    const lists = el("button", { textContent: "Lists, notes, lifts and habits" }); lists.onclick = () => importScreen("general");
+    const old = sec("Bring in old data", note("Copies records from the Life Tracker Sheet into this device's store. You usually need this once."), el("div", {}, lists));
+    const again = el("button", { textContent: "Show the welcome again" }); again.onclick = () => parent.postMessage({ welcome: true }, location.origin);
+    main.replaceChildren(device, conns, old, sec("Help", note("The short tour from the first time you opened the app."), again));
+  }
+
+  async function saveBackup() {
+    const blob = new Blob([await S.exportBackup()], { type: "application/json" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: "life-tracker-backup-" + new Date().toISOString().slice(0, 10) + ".json" });
+    document.body.append(a); a.click(); a.remove();
+  }
+  start();
+}
+</script>
+</body>
+</html>

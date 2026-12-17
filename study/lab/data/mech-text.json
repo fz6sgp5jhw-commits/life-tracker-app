@@ -1,0 +1,1492 @@
+{
+  "_about": "All teaching text for the mechanism viewer and the Reactions window. Placeholders: {Nu} nucleophile, {Base} base, {LG} leaving group as drawn, {LGion} what leaves, {X} acid counter-ion, {class} substrate class (1°, 2°…), {cation}/{cation2} carbocation class before/after a shift, {via} how the chosen product formed, {product} product name, {stereo} stereo sentence, {rank} major/minor. [[term]] marks a glossary term (tap for its definition). Reviewed against standard intro textbooks after Session 3 (plan, Answers from Peter, 6).",
+  "speaker": "LAB",
+  "frames": {
+    "dih_meet": {
+      "text": "OsO₄ meets the C=C. Two of its O's (the δ− ends of Os=O bonds) line up over the two carbons, both on the same face.",
+      "why": [
+        "OsO₄ is costly and toxic, so it is often used in small amounts with NMO, which turns the used osmium back into OsO₄."
+      ]
+    },
+    "dih_meet_mn": {
+      "text": "Permanganate (MnO₄⁻), cold, dilute and basic, meets the C=C. Two of its O's line up over the two carbons, both on the same face.",
+      "why": [
+        "It must be cold: warm or acidic permanganate goes on to cut the C–C bond."
+      ]
+    },
+    "dih_arrows": {
+      "text": "Three arrows, one step: the π electrons go to one O, one {Metal}=O π bond's electrons move onto {Metal}, and the other {Metal}=O π electrons form the second C–O bond.",
+      "why": []
+    },
+    "dih_ts": {
+      "text": "One [[transition state]]: both C–O bonds form together ([[concerted]]). There is no carbocation, so nothing can rearrange or rotate.",
+      "why": []
+    },
+    "dih_ester": {
+      "text": "A cyclic [[osmate ester]]: a five-membered C–O–Os–O–C ring sitting on one face of the old C=C. Both new C–O bonds point to that face.",
+      "why": [
+        "If the two faces of the C=C differ, OsO₄ goes to the less crowded one; the card's Face line says how the app decided."
+      ]
+    },
+    "dih_ester_mn": {
+      "text": "A cyclic manganate ester: a five-membered C–O–Mn–O–C ring (it carries the −) on one face of the old C=C. Both new C–O bonds point to that face.",
+      "why": []
+    },
+    "dih_free": {
+      "text": "The workup (NaHSO₃ in water, or NMO) cuts the Os–O bonds. Each O keeps its C–O bond and becomes OH, so both OH stay on the same face: a cis 1,2-[[diol]] ([[syn addition]]).",
+      "why": [
+        "That makes it [[stereospecific]]: cis-but-2-ene gives meso-butane-2,3-diol, trans-but-2-ene the racemic pair."
+      ]
+    },
+    "dih_free_mn": {
+      "text": "Water (still cold and basic) cuts the Mn–O bonds. Each O keeps its C–O bond and becomes OH: a cis 1,2-[[diol]] ([[syn addition]]).",
+      "why": []
+    },
+    "om_meet": {
+      "text": "Mercury(II) acetate, Hg(OAc)₂, in water meets the C=C. Hg is electron-poor (δ+): the [[electrophile]]. The π electrons are the [[nucleophile]].",
+      "why": []
+    },
+    "om_attack": {
+      "text": "The π electrons go to Hg and one acetate leaves as AcO⁻. Hg ends up bonded to both carbons.",
+      "why": []
+    },
+    "om_ion": {
+      "text": "A bridged [[mercurinium ion]]: HgOAc bonded to both carbons, carrying the +. Like a halonium ion, it is not an open carbocation.",
+      "why": [
+        "The carbon that would make the more stable cation holds more of the δ+, but it never becomes a free C⁺."
+      ]
+    },
+    "om_water": {
+      "text": "Water attacks. The more substituted carbon holds more of the δ+, so water bonds there, from the face opposite the Hg.",
+      "why": []
+    },
+    "om_open": {
+      "text": "Water's lone pair bonds to that carbon and its bond to Hg breaks; Hg stays on the other carbon.",
+      "why": []
+    },
+    "om_oxonium": {
+      "text": "Water is now bonded through its O, which carries a + (an [[oxonium ion]]). Next it loses H⁺.",
+      "why": []
+    },
+    "om_demerc": {
+      "text": "Second part, NaBH₄: the C–HgOAc bond is replaced by C–H. Net: H on one carbon, OH on the more substituted one ([[Markovnikov's rule|Markovnikov]]), and no shift.",
+      "why": [
+        "NaBH₄ goes through a carbon radical at the Hg carbon, so this step scrambles the stereo there: the whole reaction isn't stereospecific.",
+        "Compare H₃O⁺: the same OH position, but through a free carbocation that can shift."
+      ]
+    },
+    "nbs_init": {
+      "text": "NBS (N-bromosuccinimide) keeps a tiny, steady amount of Br₂ around. Light breaks Br–Br evenly ([[homolytic cleavage]]) into two Br•.",
+      "why": [
+        "HBr made in the chain reacts with NBS to make the next Br₂, so Br₂ never builds up. With so little Br₂, adding Br₂ across the C=C is too slow and the radical chain wins."
+      ]
+    },
+    "nbs_meet": {
+      "text": "Br• takes the weakest C–H. An [[allylic]] C–H, on the sp³ carbon next to the C=C, is weaker than the others here.",
+      "why": []
+    },
+    "nbs_abstract": {
+      "text": "Three [[fishhook arrow|fishhook arrows]]: Br• pairs with one electron of the C–H bond to make H–Br, and the other electron stays on the carbon.",
+      "why": []
+    },
+    "nbs_radical": {
+      "text": "An allylic [[radical]]: the unpaired electron is shared by two carbons. The two drawings are [[resonance]] forms of one radical, and either end can take Br next.",
+      "why": [
+        "This sharing is why allylic radicals are extra stable, and why the C=C can end up in a new place."
+      ]
+    },
+    "nbs_prop2": {
+      "text": "Propagation 2: the radical takes a Br from Br₂, making C–Br and a new Br•. Here Br bonds where the H was, so the C=C stays put.",
+      "why": []
+    },
+    "nbs_prop2_far": {
+      "text": "Propagation 2: the radical takes a Br from Br₂ at the far end of the allylic system. Br bonds there, and the C=C moves over by one carbon.",
+      "why": []
+    },
+    "nbs_chain": {
+      "text": "Product made, and Br• goes back to take another allylic H. When the two radical ends differ, each gives its own product, so a mixture forms (the cards list them).",
+      "why": [
+        "The chain ends (termination) when two radicals meet."
+      ]
+    },
+    "oxc_meet_mn": {
+      "text": "Hot (or acidic) KMnO₄ meets the C=C. It adds as cold KMnO₄ does, then, being hot and strong, goes on to cut the C–C bond.",
+      "why": [
+        "The app shows the cut and the oxidation, not every intermediate."
+      ]
+    },
+    "oxc_cut": {
+      "text": "After the cut (as in ozonolysis), each old C=C carbon has a C=O.",
+      "why": [
+        "H₂O₂ makes the workup oxidative: any C=O that still has an H (an aldehyde) is oxidised next."
+      ]
+    },
+    "oxc_cut_mn": {
+      "text": "The C–C bond is cut, and each old C=C carbon has a C=O.",
+      "why": []
+    },
+    "oxc_acid": {
+      "text": "H₂O₂ oxidises each aldehyde end (C=O with an H) to a carboxylic acid (COOH). A carbon that had two carbon groups stays a ketone.",
+      "why": [
+        "A =CH₂ end becomes formic acid (HCOOH), which many books take on to CO₂."
+      ]
+    },
+    "oxc_acid_mn": {
+      "text": "Hot KMnO₄ oxidises each aldehyde end to a carboxylic acid (COOH), and a =CH₂ end all the way to CO₂. A carbon with two carbon groups stays a ketone.",
+      "why": []
+    },
+    "ahx_meet": {
+      "text": "The C=C's π bond is a cloud of electrons above and below the two carbons, so the alkene is the [[nucleophile]]. {Reagent} is the [[electrophile]]: its H is δ+.",
+      "why": [
+        "The π bond is weaker and more exposed than the σ bond, so its electrons are the ones that react.",
+        "[[Markovnikov's rule]]: H⁺ bonds to the C=C carbon that leaves the more stable carbocation on its partner (here a {cation} cation)."
+      ]
+    },
+    "ahx_meet_h3o": {
+      "text": "In aqueous acid the real acid is H₃O⁺. The C=C's π electrons (the [[nucleophile]]) will take its δ+ H.",
+      "why": [
+        "The π bond is weaker and more exposed than the σ bond, so its electrons are the ones that react.",
+        "[[Markovnikov's rule]]: H⁺ bonds to the C=C carbon that leaves the more stable carbocation on its partner (here a {cation} cation).",
+        "The acid is a [[catalyst]]: the H⁺ taken here is given back in the last step."
+      ]
+    },
+    "ahx_attack": {
+      "text": "Arrow 1: the π electrons reach for the H. Arrow 2: the bond to that H breaks, and both of its electrons stay with {exGone}.",
+      "why": [
+        "This first step is the slow one ([[rate-determining step]]): it makes a high-energy carbocation."
+      ]
+    },
+    "ahx_ts1": {
+      "text": "[[transition state|Transition state]]: the new C–H bond is half made, the π bond half broken, and the other carbon is becoming δ+.",
+      "why": [
+        "The transition state looks like the carbocation it leads to ([[Hammond postulate]]). Whatever makes that cation more stable (more carbons on C⁺) also lowers this barrier, which is why the Markovnikov path wins."
+      ]
+    },
+    "ahx_cation": {
+      "text": "A {cation} [[carbocation]]: the carbon that didn't get the H has only six electrons and an empty p orbital. It is flat, so it can be attacked from either face.",
+      "why": [
+        "The neighbouring C–H and C–C bonds feed a little electron density into the empty p orbital ([[hyperconjugation]]). More carbons on C⁺ means more of this: 3° > 2° > 1°.",
+        "A flat C⁺ remembers no stereo: a new stereocentre made here forms as a racemic mixture (or as diastereomers if the molecule already has a stereocentre)."
+      ]
+    },
+    "ahx_meet_x": {
+      "text": "{Nu} (the ion that just left) is drawn to the C⁺.",
+      "why": [
+        "The empty p orbital has a lobe on each face, so {Nu} can bond from either side with equal chance."
+      ]
+    },
+    "ahx_meet_water": {
+      "text": "Water (the solvent) brings a lone pair to the C⁺.",
+      "why": [
+        "Water is only a weak [[nucleophile]], but the C⁺ is very electron-poor and water is everywhere.",
+        "The empty p orbital has a lobe on each face, so water can bond from either side with equal chance."
+      ]
+    },
+    "ahx_nu_attack": {
+      "text": "{Nu} bonds to the C⁺: the arrow starts at its lone pair and ends at the carbon.",
+      "why": [
+        "This step is fast: a lone pair meets an empty orbital, with almost no barrier."
+      ]
+    },
+    "ahx_product": {
+      "text": "The new C–{X} bond is made: {X} sits on the carbon that held the +, and the new H on the other one. This is the Markovnikov product.",
+      "why": []
+    },
+    "ahx_oxonium": {
+      "text": "Water is now bonded through its O, which carries a + (an [[oxonium ion]]). One more step: it loses H⁺.",
+      "why": []
+    },
+    "add_result": {
+      "text": "Product ({rank}): {product}. {stereo} Path: {via}.",
+      "why": [
+        "The drawing is flat. Which face each new group goes to is worked out in 3D by the prediction engine; the product card and its 3D model show the result.",
+        "Major/minor comes from the same rules as the card above. No percentages are claimed."
+      ]
+    },
+    "hal_meet": {
+      "text": "{X2} meets the C=C. {X2} itself isn't polar, but the π cloud pushes on the near {X}'s electrons, so that end becomes δ+ (an induced dipole).",
+      "why": [
+        "The electron-rich π bond is the [[nucleophile]]; the near {X} is the [[electrophile]]."
+      ]
+    },
+    "hal_attack": {
+      "text": "Three arrows at once: the π electrons go to the near {X}, a lone pair on that {X} reaches over to the other carbon, and the {X}–{X} bond breaks (the far {X} leaves as {Xm}).",
+      "why": [
+        "Because the {X} bonds to both carbons, no open carbocation forms, so nothing can shift."
+      ]
+    },
+    "hal_ts1": {
+      "text": "Transition state: both C–{X} bonds are half made and the {X}–{X} bond is half broken.",
+      "why": []
+    },
+    "hal_ion": {
+      "text": "A bridged [[halonium ion]]: {X} is bonded to both carbons and carries the +. It sits on one face of the old C=C and blocks that face.",
+      "why": [
+        "Every atom has a full octet, which is why this ion is more stable than an open carbocation and doesn't rearrange.",
+        "The three-membered ring is strained, so it is ready to be opened."
+      ]
+    },
+    "hal_meet_x": {
+      "text": "{Xm} comes back. The bridge blocks one face, so {Xm} must come in from the other face, opposite the {X}.",
+      "why": [
+        "Each C–{X}⁺ bond has an empty σ* orbital pointing out of the back of its carbon, just as in SN2 ([[backside attack]])."
+      ]
+    },
+    "hal_meet_water": {
+      "text": "Water is the solvent, so there is far more water than {Xm}: water opens the ion at the more substituted carbon, from the face opposite the {X}.",
+      "why": [
+        "Water attacks the more substituted carbon. That carbon holds more of the δ+ (its C–{X} bond is longer and weaker), so the nucleophile goes there even though it is more crowded. This is why OH ends up on the more substituted carbon."
+      ]
+    },
+    "hal_open": {
+      "text": "Arrow 1: the nucleophile's lone pair attacks the back of the carbon. Arrow 2: that C–{X} bond breaks and its electrons go back to {X}.",
+      "why": []
+    },
+    "hal_ts2": {
+      "text": "Transition state: the new bond is half made from the back while the C–{X} bond is half broken, like SN2.",
+      "why": []
+    },
+    "hal_product": {
+      "text": "The two {X} atoms end up on opposite faces: [[anti addition]].",
+      "why": [
+        "In a ring this gives the trans product. One alkene stereoisomer gives one set of product stereoisomers, so the course counts it as [[stereospecific]]."
+      ]
+    },
+    "hal_oxonium": {
+      "text": "Water is bonded through its O (an [[oxonium ion]], O⁺) on the face opposite the {X}: anti. One more step: it loses H⁺.",
+      "why": []
+    },
+    "hbr_init": {
+      "text": "Initiation. Heat or light breaks the weak O–O bond of the peroxide (ROOR) evenly: each O keeps one electron. A [[fishhook arrow]] (one barb) moves one electron.",
+      "why": [
+        "Breaking a bond evenly is [[homolytic cleavage]]. The O–O bond is the weakest bond around, so it is the one that breaks.",
+        "Only a trace of peroxide is needed: each radical starts a long [[chain reaction]]."
+      ]
+    },
+    "hbr_ro": {
+      "text": "Two RO• [[radical|radicals]]. One takes the H from H–Br: one electron from RO• and one from the H–Br bond make the new O–H bond; the other electron stays on Br.",
+      "why": [
+        "Three fishhooks: radical steps move single electrons. The O–H bond made is stronger than the H–Br bond broken, so this step is downhill."
+      ]
+    },
+    "hbr_br": {
+      "text": "Now Br• (a bromine atom with 7 electrons) is the radical that carries the chain.",
+      "why": [
+        "From here on, RO• isn't needed: each cycle makes a new Br•."
+      ]
+    },
+    "hbr_add": {
+      "text": "Propagation 1: Br• adds to the C=C. One π electron pairs with Br•'s electron to make the C–Br bond; the other π electron stays on the other carbon.",
+      "why": [
+        "This leaves the more stable {radical} radical. Radicals follow the same order as carbocations (3° > 2° > 1°), because alkyl groups also help a carbon that is short of electrons.",
+        "So Br ends up on the less substituted carbon: anti-Markovnikov. (In ionic HBr addition H adds first; here Br adds first, which is why the result flips.)"
+      ]
+    },
+    "hbr_radical": {
+      "text": "A {radical} carbon [[radical]]: seven electrons, one unpaired (the dot). It is nearly flat and somewhat electron-poor.",
+      "why": [
+        "Radicals don't do 1,2-shifts here, so the skeleton stays as drawn.",
+        "Nearly flat means either face can react next: a new stereocentre made here forms as a racemic mixture (or as diastereomers)."
+      ]
+    },
+    "hbr_prop2": {
+      "text": "Propagation 2: the carbon radical takes H from another H–Br. The C–H bond forms and Br• is set free.",
+      "why": [
+        "This Br• goes back to propagation 1, so the chain repeats thousands of times. It stops (termination) when two radicals happen to meet."
+      ]
+    },
+    "hbr_chain": {
+      "text": "Product made, and a new Br• carries on the chain. Only HBr works this way: with HCl or HI one of the two propagation steps is uphill, so peroxides change nothing.",
+      "why": []
+    },
+    "rad_init": {
+      "text": "Initiation. Light (hν) breaks the {X}–{X} bond evenly ([[homolytic cleavage]]): each atom keeps one electron. Each [[fishhook arrow]] moves one electron.",
+      "why": [
+        "The {X}–{X} bond is weak and absorbs light of the right energy. Without light (or heat), no radicals form and nothing happens."
+      ]
+    },
+    "rad_x": {
+      "text": "Two {X}• [[radical|radicals]]. Each has seven electrons and wants one more.",
+      "why": []
+    },
+    "rad_abstract": {
+      "text": "Propagation 1: {X}• pulls off an H atom. One electron of the C–H bond pairs with {X}•'s electron (new H–{X}); the other stays on the carbon.",
+      "why": [
+        "{X}• takes the H whose C–H bond is weakest, which leaves the most stable radical: 3° > 2° > 1° > CH₃.",
+        "With Br• this step is uphill, so its transition state looks like the radical it makes ([[Hammond postulate]]): small differences in radical stability matter a lot, and Br₂ is very selective. With Cl• it is downhill and early, so Cl₂ gives mixtures."
+      ]
+    },
+    "rad_carbon": {
+      "text": "A {radical} carbon [[radical]] (the dot): nearly flat and somewhat electron-poor. H{X} has left.",
+      "why": [
+        "Nearly flat: if this carbon becomes a stereocentre, both faces react and the product is racemic (or a mixture of diastereomers)."
+      ]
+    },
+    "rad_prop2": {
+      "text": "Propagation 2: the carbon radical pulls an {X} atom off another {X2}. A new C–{X} bond forms, and a new {X}• keeps the chain going.",
+      "why": []
+    },
+    "rad_chain": {
+      "text": "Product made, and {X}• goes back to propagation 1. The chain ends (termination) when two radicals meet.",
+      "why": []
+    },
+    "hb_meet": {
+      "text": "BH₃ (drawn as H–BH₂) meets the C=C. Boron has only six electrons and an empty p orbital, so it is the [[electrophile]]. The H on B is slightly δ− (B is less electronegative than H).",
+      "why": [
+        "BH₃ is used as BH₃·THF: THF lends boron a lone pair until the alkene arrives."
+      ]
+    },
+    "hb_arrows": {
+      "text": "Two arrows, one step: the π electrons go to B, and the B–H bond's electrons go to the other carbon (the H moves with them).",
+      "why": []
+    },
+    "hb_ts": {
+      "text": "A four-centre [[transition state]] (shaded): the C–B and C–H bonds form while the π and B–H bonds break, all at once ([[concerted]]). There is no carbocation, so nothing shifts.",
+      "why": [
+        "B goes to the less substituted carbon: it is less crowded, and the other carbon holds the small δ+ that builds up in the transition state better."
+      ]
+    },
+    "hb_borane": {
+      "text": "An [[organoborane]]: B on the less substituted carbon, H on the more substituted one, both on the same face ([[syn addition]]).",
+      "why": [
+        "Each BH₃ can add up to three times (to three alkenes); the drawing shows one."
+      ]
+    },
+    "hb_ox": {
+      "text": "Second part, H₂O₂ / HO⁻ (shown as one step): the C–B bond is replaced by C–OH with [[retention]]. The O takes exactly B's place, so OH stays syn to the new H.",
+      "why": [
+        "HOO⁻ adds to B, then the carbon group moves from B to O with its bonding electrons, keeping its configuration. Water then frees the alcohol.",
+        "Net result: OH on the less substituted carbon (anti-Markovnikov), with H and OH syn."
+      ]
+    },
+    "hyd_h2": {
+      "text": "H₂ meets the metal catalyst. The metal surface (grey bar) holds H atoms.",
+      "why": [
+        "Without a metal, H₂ doesn't add to a C=C at all: the [[catalyst]] gives a lower-energy path and isn't used up."
+      ]
+    },
+    "hyd_split": {
+      "text": "The H–H bond breaks on the metal and each H sits on the surface. The C=C lies flat on the metal with its less crowded face down.",
+      "why": [
+        "Bulky groups on the other face would bump into the flat metal, so the less crowded face is the one that touches it. The card's Face line says how the app decided which face that is."
+      ]
+    },
+    "hyd_split_same": {
+      "text": "The H–H bond breaks on the metal and each H sits on the surface. The C=C lies flat on the metal. Here both faces of the C=C are alike, so either face gives the same product (or its mirror image).",
+      "why": []
+    },
+    "hyd_split_mix": {
+      "text": "The H–H bond breaks on the metal and each H sits on the surface. The C=C lies flat on the metal, normally with its less crowded face down. Here the 3D shape doesn't show one face clearly less crowded, so the app shows both faces (a mixture) rather than guess.",
+      "why": []
+    },
+    "hyd_deliver": {
+      "text": "Both H atoms move from the metal to the two carbons, from the side touching the metal.",
+      "why": [
+        "The two H's actually add one after the other, but both come from the metal side, so they end up on the same face."
+      ]
+    },
+    "hyd_product": {
+      "text": "Both new H's are on the same face: [[syn addition]]. The C=C is now a C–C single bond.",
+      "why": []
+    },
+    "epo_meet": {
+      "text": "A [[peroxy acid]] (RCO₃H, e.g. mCPBA) meets the C=C. Its O–O bond is weak, and the end O (the one bonded to H) is electron-poor: the [[electrophile]].",
+      "why": [
+        "The O–H is hydrogen-bonded to the C=O of the same molecule, making a five-atom ring. That ring lets all the bonds change at once."
+      ]
+    },
+    "epo_arrows": {
+      "text": "Four arrows, one step (the \"butterfly\"): π electrons to the end O; the O–O bond's electrons make a new C=O; the old C=O π electrons take the H; the O–H electrons form the second C–O bond.",
+      "why": []
+    },
+    "epo_ts": {
+      "text": "One [[transition state]]: every bond changes at the same time ([[concerted]]). There is no intermediate, so nothing rotates or rearranges.",
+      "why": []
+    },
+    "epo_product": {
+      "text": "An [[epoxide]] (three-membered C–O–C ring) and a carboxylic acid. The O went to one face of the C=C, so both C–O bonds are on the same face: syn. A cis alkene gives a cis epoxide, a trans alkene a trans epoxide.",
+      "why": [
+        "That makes epoxidation [[stereospecific]]."
+      ]
+    },
+    "ozo_meet": {
+      "text": "O₃ (ozone) attacks the C=C.",
+      "why": [
+        "O₃ adds across the C=C to make a molozonide, which rearranges to an ozonide (a five-membered C–O–O–C–O ring). The app doesn't draw these: the course only asks for the final products."
+      ]
+    },
+    "ozo_cut": {
+      "text": "After the workup (DMS or Zn/HOAc) the C=C is cut completely, and each of its two carbons gets a C=O. A ring C=C gives one chain with a C=O at each end.",
+      "why": [
+        "Reductive workup keeps the H's on the carbonyl carbons, so aldehydes stay aldehydes. A carbon that had two carbon groups becomes a ketone.",
+        "Cut and number: number the carbons of the alkene, cut between the two C=C carbons, then put an =O on each. The numbers show where each old carbon ended up."
+      ]
+    },
+    "ozo_cut_multi": {
+      "text": "After the workup (DMS or Zn/HOAc) the C=C is cut completely, and each of its two carbons gets a C=O. This molecule has more than one C=C: every one is cut the same way, though the drawing shows only one.",
+      "why": [
+        "Reductive workup keeps the H's on the carbonyl carbons, so aldehydes stay aldehydes. A carbon that had two carbon groups becomes a ketone.",
+        "Cut and number: number the carbons of each alkene, cut between the two C=C carbons, then put an =O on each."
+      ]
+    },
+    "eo_protonate": {
+      "text": "Acid first: the epoxide O takes H⁺ from H₃O⁺. The C–O bonds get weaker and the ring carbons more δ+.",
+      "why": [
+        "An enzyme does the same thing with an acid group (such as a Tyr O–H) next to the ring O: it makes the O a better leaving group while a nucleophile attacks from the back."
+      ]
+    },
+    "eo_meet_acid": {
+      "text": "{Nu} attacks a carbon of the protonated ring from the back, like SN2. With acid it goes to the more substituted carbon when that carbon is 3°.",
+      "why": [
+        "In the protonated epoxide the C–O bond to the 3° carbon is the longer, weaker one, so that carbon carries the most δ+.",
+        "If neither carbon is 3°, the app shows both openings instead of choosing one."
+      ]
+    },
+    "eo_meet": {
+      "text": "{Nu} attacks the epoxide from the back, like SN2. With a base it goes to the less substituted (less crowded) carbon.",
+      "why": [
+        "The three-membered ring is strained, so even O⁻ (normally a poor leaving group) can leave here.",
+        "Backside attack is slow at a crowded carbon, so the less substituted carbon wins."
+      ]
+    },
+    "eo_attack": {
+      "text": "Arrow 1: {Nu}'s lone pair attacks the back of the carbon. Arrow 2: the ring C–O bond breaks and the ring opens.",
+      "why": []
+    },
+    "eo_ts": {
+      "text": "Transition state: the new C–O bond is half made and the ring C–O bond half broken ([[backside attack]]).",
+      "why": []
+    },
+    "eo_open_acid": {
+      "text": "The ring is open. The new O (from water, now O⁺) is on the face opposite the old ring O: anti, so the two O's end up trans.",
+      "why": []
+    },
+    "eo_open_base": {
+      "text": "The ring is open. The old ring O is now O⁻ (an alkoxide), and the new OH is on the opposite face: anti, so they end up trans.",
+      "why": []
+    },
+    "eo_protonate_o": {
+      "text": "[[proton transfer|Proton transfer]]: the O⁻ takes H⁺ from water, giving the neutral diol (and HO⁻ back).",
+      "why": []
+    },
+    "eo_result": {
+      "text": "Product ({rank}): {product}. {stereo} The two OH groups are anti (trans): epoxide opening is [[stereospecific]].",
+      "why": [
+        "The drawing is flat; the product card and its 3D model show the configuration worked out in 3D."
+      ]
+    },
+    "sn2_meet": {
+      "text": "Meet the players. {Nu} is the [[nucleophile]]: it is rich in electrons (red glow). The C–{LG} bond is polar (the dipole arrow points to {LG}), so the carbon is [[electrophile|electron-poor]] (δ+, blue glow) and {LG} is δ−.",
+      "why": [
+        "{LG} is more [[electronegativity|electronegative]] than carbon, so it pulls the shared electrons of the C–{LG} bond towards itself. That leaves the carbon slightly positive (δ+).",
+        "Opposite charges attract: the electron-rich {Nu} is drawn to the δ+ carbon. That pull is the dashed line.",
+        "The C–{LG} bond's cloud (amber) is thinner than the C–C bonds' and sits toward {LG}: a weaker bond whose electrons are already pulled toward the leaving group. The C–C and C–H bonds are strong and evenly shared, so nothing else on the molecule is worth attacking."
+      ]
+    },
+    "sn2_attack": {
+      "text": "{Nu} attacks the δ+ carbon from the side directly opposite {LG}: a [[backside attack]]. Curved arrows show the electrons moving.",
+      "why": [
+        "The empty orbital that accepts the new electrons (the C–{LG} [[antibonding orbital]], σ*) points out of the back of the carbon, away from {LG}. So the only way in is from behind.",
+        "{LG} also blocks the front side, so {Nu} can't come in there. Bulky groups on the carbon block the back too, which is why SN2 is fast for methyl and 1°, slower for {class}, and does not happen at 3°."
+      ]
+    },
+    "sn2_ts": {
+      "text": "The [[transition state]]: {Nu} is half-bonded and {LG} is half-gone, at the same time. This is the top of the energy hill. Only one step, so one hump: the rate depends on both {Nu} and the substrate ([[bimolecular]]).",
+      "why": [
+        "Orbital view: at the top of the hill the carbon is flat (sp²-like), and one p orbital reaches out to both sides: one lobe overlaps {Nu}, the other {LG}. That is why the two partial bonds lie on one straight line.",
+        "Five groups crowd around one carbon here, so this arrangement is unstable: that is why it sits at the top of the hill and can't be isolated.",
+        "Because bond-making and bond-breaking happen in one step, the reaction goes faster with more {Nu} AND with more substrate. The 2 in SN2 means two species in the slow step."
+      ]
+    },
+    "sn2_product": {
+      "text": "{LG} leaves with the bonding electrons as {LGion}, a stable [[leaving group]]. The new C–{NuAtom} bond is made. The other three groups flipped over like an umbrella in the wind: [[Walden inversion|inversion]].",
+      "why": [
+        "{LGion} is a good leaving group because it is a weak base: it is happy carrying the bonding electrons away.",
+        "{Nu} came in from the back, so it ends up on the opposite side from where {LG} was. The three other groups get pushed through to the other side. Watch it in 3D later: the 2D drawing keeps the atoms still."
+      ]
+    },
+    "sn2_result": {
+      "text": "Product: {product}. {stereo} SN2 is [[stereospecific]]: one starting stereoisomer gives one product stereoisomer.",
+      "why": [
+        "Because every molecule is attacked from the back, every molecule inverts. No mixture is made, so the reaction is stereospecific.",
+        "R/S letters come from priority rules, so inversion does not always swap R and S. The app lets OpenChemLib work out the letters from the 3D arrangement, never by swapping them by hand."
+      ]
+    },
+    "sn2_meet_act": {
+      "text": "Step 2: the OH is now {LG}, a good [[leaving group]]. {Nu} is the [[nucleophile]] (red glow: electron-rich). The C–O bond is very polar, so the carbon is [[electrophile|electron-poor]] (δ+).",
+      "why": [
+        "OH⁻ is a strong base, so it is a poor leaving group. After activation the group that leaves is {LGion}, a weak base, so the C–O bond can break."
+      ]
+    },
+    "cat_meet": {
+      "text": "SN1 and E1 start the same way: no attack yet. The C–{LG} bond is polar: the carbon is δ+ and {LG} is δ−. A {class} carbon can hold a + charge well enough to let {LG} leave on its own.",
+      "why": [
+        "Backside attack is blocked (3°) or too slow with a weak nucleophile, so the molecule waits until {LG} leaves by itself.",
+        "A polar [[protic solvent]] helps: its O–H groups surround and stabilise both ions as they separate."
+      ]
+    },
+    "cat_meet_act": {
+      "text": "Step 2: the OH is now {LG}, a good [[leaving group]]. The carbon is {class}, so it can hold a + charge: the leaving group goes first and a [[carbocation]] forms.",
+      "why": [
+        "OH⁻ is a strong base, so it is a poor leaving group. Water (H₂O) is a weak base, so it leaves easily.",
+        "Why doesn't a nucleophile push {LG} out from the back at the same moment (SN2)? It is a race. SN2 needs the nucleophile to hit the back of the carbon exactly as {LG} leaves; here {LG} leaves on its own first. On a {class} carbon that is faster: {LG} is neutral and leaves easily, the cation is stable enough to form, the carbon groups crowd the back, and in acidic water the halide is held back by hydrogen bonds.",
+        "Where to see it: the next frame has only ONE curved arrow (from the C–{LG} bond to {LG}) and nothing behind the carbon, and the energy hill has TWO humps with a dip (the cation). Compare butan-1-ol + HBr: SN2, one hump, two arrows at once (the halide in at the back while water leaves). Watch the C–{LG} bond cloud too: thin and pulled toward {LG}, ready to break on its own."
+      ]
+    },
+    "cat_ionise": {
+      "text": "{LG} leaves, taking both bonding electrons (one curved arrow, from the bond to {LG}). This is the slow step.",
+      "why": [
+        "Breaking a bond into two ions costs a lot of energy, so this is the highest hump: the [[rate-determining step]].",
+        "Only the substrate is in this slow step, so the rate doesn't depend on the nucleophile or base: [[unimolecular]] (the 1 in SN1 and E1).",
+        "No nucleophile is drawn behind the carbon in this step: nothing pushes {LG} out. That is the difference from SN2, where the nucleophile's arrow and the leaving group's arrow happen together."
+      ]
+    },
+    "cat_ts1": {
+      "text": "[[transition state|Transition state]] 1: the C–{LG} bond is half broken. The carbon is becoming positive and {LG} is becoming {LGion}.",
+      "why": [
+        "The better the carbon can hold a + charge, the lower this hump. That is why 3° > 2°, and 1°/methyl cations essentially don't form (unless allylic or benzylic)."
+      ]
+    },
+    "cat_cation": {
+      "text": "A {cation} [[carbocation]]: the carbon has only six electrons and an empty p orbital (the two open lobes). It is flat (sp², 120°), so it can be attacked from either face.",
+      "why": [
+        "The neighbouring C–H and C–C bonds feed a little electron density into the empty p orbital: [[hyperconjugation]]. More carbons on C⁺ means more of this, so 3° > 2° > 1°.",
+        "This dip in the energy hill is a real [[intermediate]], not a transition state: it lives long enough to rearrange or be trapped."
+      ]
+    },
+    "allyl_resonance": {
+      "text": "This cation is allylic: the + is shared between both ends of the old C=C. Two [[resonance]] forms, one real ion. A nucleophile can bond at either end, so two products form.",
+      "why": [
+        "The C=C's π electrons can slide over to the C⁺. That moves the + to the far carbon. Neither drawing is the real ion: it is a blend of both.",
+        "Spreading the charge over two carbons stabilises the cation, which is why allylic (and benzylic) cations form easily.",
+        "Which end reacts more is not decided here: the app shows both products and does not rank them by end."
+      ]
+    },
+    "shift_h": {
+      "text": "A [[1,2-shift|hydride shift]]: an H on the next carbon moves over with its two bonding electrons (the arrow starts at the C–H bond).",
+      "why": [
+        "Orbital view: the σ bond that moves (highlighted) sits next to the empty p orbital and lines up with it. Its electrons slide over into the p orbital, taking the group with them.",
+        "The H moves as H⁻ (a hydride: H plus two electrons), so the carbon it leaves becomes the new C⁺.",
+        "It only happens because the new cation is more stable ({cation} → {cation2}). The app ranks products by cation stability, so the shifted product is listed as major; your answer key may list all products without ranking."
+      ]
+    },
+    "shift_alkyl": {
+      "text": "A [[1,2-shift|methyl (alkyl) shift]]: the group on the next carbon moves over with its two bonding electrons (the arrow starts at that C–C bond).",
+      "why": [
+        "Orbital view: the σ bond that moves (highlighted) sits next to the empty p orbital and lines up with it. Its electrons slide over into the p orbital, taking the group with them.",
+        "The group moves together with its bonding pair, so the carbon it leaves becomes the new C⁺.",
+        "It only happens because the new cation is more stable ({cation} → {cation2}). Only one shift per pathway is shown; several in a row are not covered yet."
+      ]
+    },
+    "shift_ring": {
+      "text": "A [[ring expansion]]: a ring C–C bond next to C⁺ moves over to the C⁺ (the arrow starts at that ring bond). The ring grows by one carbon.",
+      "why": [
+        "Orbital view: the σ bond that moves (highlighted) sits next to the empty p orbital and lines up with it. Its electrons slide over into the p orbital, taking the group with them.",
+        "The ring bond moves with its two electrons. The ring carbon it left becomes the new C⁺, now inside a bigger ring.",
+        "Two things improve: the new cation is {cation2} instead of {cation}, and a 5-membered (or smaller) ring becomes a less strained bigger ring ([[ring strain]]).",
+        "In the drawing the atoms stay put, so the new bond looks long. In the real molecule the ring relaxes into a normal six-membered shape."
+      ]
+    },
+    "shift_h_done": {
+      "text": "Done: the H now sits on the first carbon, and the + has moved next door. New cation: {cation2}, more stable than the {cation} one (the meter rose).",
+      "why": [
+        "A shift is fast: much faster than the first step. That is why the cation can rearrange before the nucleophile or base finds it."
+      ]
+    },
+    "shift_alkyl_done": {
+      "text": "Done: the group has swung across, and the + has moved next door. New cation: {cation2}, more stable than the {cation} one (the meter rose).",
+      "why": [
+        "A shift is fast: much faster than the first step. That is why the cation can rearrange before the nucleophile or base finds it."
+      ]
+    },
+    "shift_ring_done": {
+      "text": "Done: the ring is one carbon bigger and the + now sits on a ring carbon. New cation: {cation2} (the meter rose). Path: {via}.",
+      "why": [
+        "Bigger, less strained ring + a more substituted cation: both help, so this is the most stable cation the app finds here."
+      ]
+    },
+    "sn1_meet_nu": {
+      "text": "{Nu} arrives. It is a weak [[nucleophile]], but the C⁺ is so electron-poor that even a neutral lone pair is enough.",
+      "why": [
+        "The [[protic solvent]] cages anionic nucleophiles with hydrogen bonds, but here the solvent itself is the nucleophile ([[solvolysis]]).",
+        "Orbital view: the empty p orbital has two lobes, one on each face of the flat cation. {Nu} can bond through either lobe, so both mirror-image products form ([[racemic]]) when C⁺ is a stereocentre."
+      ]
+    },
+    "sn1_attack": {
+      "text": "{Nu} donates a lone pair to the empty p orbital of C⁺. The ion is flat, so it can attack from the top or the bottom face equally.",
+      "why": [
+        "Two faces, equal chance: that is why SN1 at a stereocentre gives both configurations ([[racemic]] mixture at that carbon)."
+      ]
+    },
+    "sn1_ts2": {
+      "text": "Transition state 2: the new bond between {Nu} and the carbon is half made. This hump is lower than the first one: cations react fast.",
+      "why": [
+        "Two humps with a dip between them: a two-step mechanism with an intermediate. SN2 has only one hump."
+      ]
+    },
+    "sn1_product": {
+      "text": "The new C–{NuAtom} bond is made, and the charge is gone. {LGion} is left in solution.",
+      "why": [
+        "The product is neutral because {Nu} brought a negative charge to the positive carbon."
+      ]
+    },
+    "sn1_oxonium": {
+      "text": "The new C–O bond is made. The oxygen now has three bonds and a + charge (an [[oxonium ion]]). One more step: it has to lose an H⁺.",
+      "why": [
+        "A neutral O with two bonds uses one lone pair to make a third bond, so it becomes positive."
+      ]
+    },
+    "sn1_deprotonate": {
+      "text": "[[proton transfer|Proton transfer]]: a solvent molecule pulls the extra H⁺ off the O. The product is neutral. (problem sets often say \"neglect proton transfer steps\": tick the box to skip these.)",
+      "why": [
+        "This is a fast acid–base step; it doesn't change the carbon skeleton or the stereo."
+      ]
+    },
+    "sn1_result": {
+      "text": "Product ({rank}): {product}. {stereo} SN1 is not [[stereospecific]] at the reacting carbon. Path: {via}.",
+      "why": [
+        "Carbocation reactions can give several products (from shifts or resonance). The app lists each one with its own ▶ Watch button.",
+        "Major/minor comes from the cation score (more carbons on C⁺, allylic/benzylic, relieved ring strain). No percentages are claimed."
+      ]
+    },
+    "e1_base": {
+      "text": "A weak base ({Base}) comes close to a β-hydrogen: an H on a carbon next to C⁺. That C–H bond lines up with the empty p orbital.",
+      "why": [
+        "In E1 the base doesn't need to be strong: the cation is already there, so pulling off a nearby H is easy.",
+        "Heat favours this elimination over substitution, because one molecule becomes two (more [[entropy]])."
+      ]
+    },
+    "e1_arrows": {
+      "text": "Two curved arrows: {Base}'s lone pair takes the H⁺, and the C–H bond's electrons swing over to make the new C=C π bond.",
+      "why": [
+        "The electrons from the C–H bond fill the empty p orbital: that is the new π bond."
+      ]
+    },
+    "e1_ts2": {
+      "text": "Transition state 2: the C–H bond is half broken and the π bond half formed.",
+      "why": [
+        "Orbital view: as the C–H bond breaks, its carbon becomes sp² and gets a p orbital of its own, parallel to the empty p on C⁺. Side-by-side p orbitals overlap above and below the C–C line: that overlap is the π bond forming.",
+        "This hump is lower than the first: the slow step was losing the leaving group."
+      ]
+    },
+    "e1_product": {
+      "text": "The alkene is made. {Base} carries the H⁺ away (as its conjugate acid), and the charge is gone.",
+      "why": [
+        "Orbital view: the two parallel p orbitals have merged into one π bond, above and below the C–C σ bond.",
+        "With an acid catalyst, the H⁺ given back here is the one the acid lent at the start: the acid is a [[catalyst]]."
+      ]
+    },
+    "e1_result": {
+      "text": "Product ({rank}): {product}. {stereo} Path: {via}. E1 is not [[stereospecific]].",
+      "why": [
+        "[[Zaitsev's rule]]: the more substituted alkene is more stable, so it is usually the major E1 product.",
+        "If the C=C can be E or Z, the trans (E) isomer is usually major (less crowded), but both form: the flat cation has no memory of the starting stereo."
+      ]
+    },
+    "e2_meet": {
+      "text": "Meet the players: {Base} is a strong [[base]]. It will not attack carbon; it will pull off a β-hydrogen (an H on a carbon next to the C–{LG} carbon). The C–{LG} bond is polar.",
+      "why": [
+        "Strong, negatively charged bases (and bulky ones) favour E2. Heat helps too (two molecules become three: more [[entropy]])."
+      ]
+    },
+    "e2_anti": {
+      "text": "The H that leaves is drawn opposite {LG}: E2 needs the C–H and C–{LG} bonds [[anti-periplanar]] (in one plane, 180° apart).",
+      "why": [
+        "Only then do the C–H bonding electrons line up with the back lobe of the C–{LG} σ* orbital, so they can flow straight into the new π bond.",
+        "In the 2D drawing the H is simply placed opposite {LG} to show the idea. Checking real 3D geometry (chairs, which H is axial, E/Z decided by geometry) is not covered yet."
+      ]
+    },
+    "e2_arrows": {
+      "text": "Three curved arrows, all at once: {Base} takes the H, the C–H electrons form the C=C, and {LG} leaves with its bonding pair.",
+      "why": [
+        "Everything happens in one step, so there is one hump. Rate depends on both the base and the substrate ([[bimolecular]]: the 2 in E2)."
+      ]
+    },
+    "e2_ts": {
+      "text": "The [[transition state]]: H half-transferred, π bond half-formed, C–{LG} half-broken. Top of the single hump.",
+      "why": [
+        "Orbital view: the C–H σ electrons flow into the C–{LG} σ* as both bonds break, and the two carbons' new p orbitals overlap side by side: the π bond forming.",
+        "No carbocation forms, so there are no shifts in E2."
+      ]
+    },
+    "e2_product": {
+      "text": "The alkene is made. {Base} now carries the H, and {LG} has left as {LGion}.",
+      "why": [
+        "Orbital view: the two parallel p orbitals have merged into one π bond, above and below the C–C σ bond.",
+        "The leaving group must be good (a weak base) for this to be fast: I > Br > Cl, sulfonates best."
+      ]
+    },
+    "e2_result": {
+      "text": "Product ({rank}): {product}. {stereo} Path: {via}. E2 is [[stereospecific]].",
+      "why": [
+        "[[Zaitsev's rule]]: a small strong base gives mostly the more substituted (more stable) alkene. Other β-H's give minor products (each has its own ▶ Watch).",
+        "When the C=C can be E or Z, the app gives the trans (E-type) arrangement as major. Cases where the anti-periplanar geometry forces one isomer are not covered yet."
+      ]
+    },
+    "e2_result_hofmann": {
+      "text": "Product ({rank}): {product}. {stereo} Path: {via}: a bulky base takes the most reachable H, so the less substituted alkene is major ([[Hofmann product]]).",
+      "why": [
+        "A bulky base like t-BuO⁻ can't reach the crowded inner H's easily, so it pulls off an H from the end CH₃.",
+        "Textbooks differ on how strongly this applies to 2° substrates; the app follows the common course rule (bulky base → Hofmann)."
+      ]
+    },
+    "pro_meet": {
+      "text": "Step 1 (alcohol activation): OH is a poor [[leaving group]], so it can't leave as it is. The acid ({Acid}) offers an H⁺, and the O has lone pairs to grab it.",
+      "why": [
+        "OH⁻ is a strong base, so it holds onto carbon. Water is a weak base, so turning OH into OH₂⁺ makes it leave easily."
+      ]
+    },
+    "pro_attack": {
+      "text": "[[proton transfer|Proton transfer]]: the O's lone pair takes the H⁺ from the acid; the H–{X} bond's electrons go to {X}.",
+      "why": [
+        "Acid–base steps like this are very fast. problem sets often say \"neglect proton transfer steps\": tick the box to skip them."
+      ]
+    },
+    "pro_done": {
+      "text": "The O now carries a + (OH₂⁺, an [[oxonium ion]]). The leaving group will be neutral water, a good leaving group.",
+      "why": [
+        "{X}⁻ is left over. With HBr/HCl/HI it becomes the nucleophile; with H₂SO₄/H₃PO₄ the counter-ion is a very poor nucleophile, so elimination wins with heat."
+      ]
+    },
+    "pbr3_attack": {
+      "text": "Step 1 (alcohol activation): the O's lone pair attacks phosphorus, and one Br leaves as Br⁻.",
+      "why": [
+        "P is δ+ (bonded to three electronegative Br atoms), so it's a good [[electrophile]] for the O lone pair.",
+        "One PBr₃ can activate up to three alcohol molecules; the app shows one."
+      ]
+    },
+    "pbr3_done": {
+      "text": "The O is now bonded to P: O(H)–PBr₂ with a + on O. That is a very good leaving group. The Br⁻ made here is the nucleophile for step 2.",
+      "why": [
+        "Textbooks draw this with small differences (some remove the H⁺ first); either way the C–O bond breaks in step 2 by SN2, so the carbon is inverted. 3° alcohols are not covered (SN2 is blocked)."
+      ]
+    },
+    "socl2_attack": {
+      "text": "Step 1 (alcohol activation): the O's lone pair attacks sulfur of SOCl₂, and a Cl leaves as Cl⁻.",
+      "why": [
+        "S is δ+ (bonded to O and two Cl), so it's a good [[electrophile]]. Some books show this as attack at S=O first; the result is the same."
+      ]
+    },
+    "socl2_done": {
+      "text": "The O is bonded to S and carries a + (it has three bonds).",
+      "why": [
+        "The next step is just removing the extra H⁺."
+      ]
+    },
+    "socl2_deprot": {
+      "text": "[[proton transfer|Proton transfer]]: pyridine takes the H⁺. The result is an alkyl chlorosulfite, R–O–S(O)Cl: a good leaving group. Cl⁻ is the nucleophile for step 2.",
+      "why": [
+        "With pyridine the next step is SN2 (inversion). Without pyridine some books describe retention (an SNi mechanism); that case is not covered here."
+      ]
+    },
+    "tscl_attack": {
+      "text": "Step 1 of 2: the O's lone pair attacks sulfur of tosyl chloride (TsCl), and Cl⁻ leaves.",
+      "why": [
+        "The S is δ+ (two S=O and a Cl pull electrons away), so the O lone pair attacks it."
+      ]
+    },
+    "tscl_done": {
+      "text": "The O is bonded to the tosyl group and carries a + (three bonds). Pyridine is there to take the extra H⁺.",
+      "why": [
+        "Pyridine is a weak base that mops up the H⁺ (as pyridinium chloride)."
+      ]
+    },
+    "tscl_deprot": {
+      "text": "[[proton transfer|Proton transfer]]: pyridine removes the H⁺. The alcohol is now a [[tosylate]] (R–OTs).",
+      "why": [
+        "This is a fast acid–base step."
+      ]
+    },
+    "tscl_result": {
+      "text": "Product: {product}. The C–O bond was never broken, so the carbon keeps its configuration ([[retention]]). TsO⁻ is an excellent leaving group: now pick a nucleophile for step 2 (that step will invert the carbon).",
+      "why": [
+        "OTs is as good a leaving group as I⁻ (or better), because TsO⁻ is a very weak base (its charge is spread over three O's)."
+      ]
+    },
+    "sn1_meet_ion": {
+      "text": "{Nu} arrives. The C⁺ is so electron-poor that it grabs almost any lone pair, so the nucleophile that bumps into it first wins.",
+      "why": [
+        "Because the cation is so reactive, SN1 doesn't need a strong nucleophile: the slow step was the leaving group going.",
+        "Orbital view: the empty p orbital has two lobes, one on each face of the flat cation. {Nu} can bond through either lobe, so both mirror-image products form ([[racemic]]) when C⁺ is a stereocentre."
+      ]
+    },
+    "acet_meet": {
+      "text": "NH₂⁻ (from NaNH₂) meets a terminal alkyne. The H on the C≡C carbon is slightly acidic (pKa about 25).",
+      "why": [
+        "An sp carbon holds its electrons close (50% s character), so it can carry the − that is left behind better than an sp² or sp³ carbon can."
+      ]
+    },
+    "acet_arrows": {
+      "text": "Arrow 1: the N lone pair takes the H. Arrow 2: the C–H electrons stay on the carbon.",
+      "why": []
+    },
+    "acet_ts": {
+      "text": "Halfway: the H is shared between C and N.",
+      "why": []
+    },
+    "acet_done": {
+      "text": "The acetylide ion (R–C≡C⁻) and NH₃. The reaction runs all the way: NH₃ (pKa 35) is a far weaker acid than the alkyne (pKa 25), so the H doesn't go back.",
+      "why": [
+        "The rule: an acid–base reaction goes toward the weaker acid. A pKa gap of 10 means about 10¹⁰ to 1.",
+        "HO⁻ or EtO⁻ can't do this: water and ethanol (pKa about 16) are stronger acids than the alkyne, so they would give the H straight back."
+      ]
+    },
+    "yhx_meet": {
+      "text": "H–{X} and a second {X}⁻ meet the C≡C. Your slides draw it as one step with three molecules, so no vinyl cation forms.",
+      "why": [
+        "A + on a C=C carbon (a vinyl cation) is very unstable, so the H and the X arrive together instead."
+      ]
+    },
+    "yhx_arrows": {
+      "text": "Arrow 1: one π bond takes the H. Arrow 2: the H–{X} bond breaks. Arrow 3: the other {X}⁻ bonds to the other carbon, at the same time.",
+      "why": []
+    },
+    "yhx_ts": {
+      "text": "All three changes are part-way: one π bond going, C–H and C–{X} forming.",
+      "why": []
+    },
+    "yhx_vinyl": {
+      "text": "An alkenyl (vinyl) halide: H on the carbon with more H's, {X} on the other (Markovnikov). One C=C is left.",
+      "why": [
+        "The new C=C could be E or Z; your course doesn't set it for HX, so the drawing leaves it open."
+      ]
+    },
+    "yhx_second": {
+      "text": "A second H{X} adds to the C=C that is left, the same way round: both {X}'s end up on the same carbon (geminal).",
+      "why": [
+        "The first {X}'s lone pair steadies a + on its own carbon, so the second {X} goes there too."
+      ]
+    },
+    "yx2_meet": {
+      "text": "{X2} meets the C≡C. Near the electron-rich π bond the {X}–{X} bond polarises: δ+ on the near {X}.",
+      "why": []
+    },
+    "yx2_ion": {
+      "text": "A bridged halonium ion on the alkyne: the + is on {X}, bonded to both carbons. One C=C is left.",
+      "why": [
+        "Your slides question whether this bridged ion really forms on an alkyne; the product (trans) is the same either way."
+      ]
+    },
+    "yx2_trans": {
+      "text": "The two {X}'s are on opposite sides of the new C=C: the trans (E) dihaloalkene.",
+      "why": []
+    },
+    "yx2_second": {
+      "text": "A second {X2} adds across the C=C that is left: two {X}'s on each carbon (a tetrahalide).",
+      "why": []
+    },
+    "yhg_meet": {
+      "text": "Hg²⁺ (from HgSO₄) meets the C≡C in water and acid. Hg²⁺ is the catalyst: without it, water adds to an alkyne only very slowly.",
+      "why": []
+    },
+    "yhg_bridge": {
+      "text": "The π electrons bond to Hg: a bridged mercurinium ion, as with an alkene. No free cation, so no shift.",
+      "why": []
+    },
+    "yhg_enol": {
+      "text": "Water loses H⁺, and Hg is replaced by H: an enol (OH on a C=C carbon).",
+      "why": [
+        "The enol is never what you isolate: it flips at once to the C=O form (next steps)."
+      ]
+    },
+    "ke_acid1": {
+      "text": "The enol flips (tautomerization) in acid. Arrow 1: an O lone pair pushes toward the C–O bond. Arrow 2: the C=C takes H⁺ from H₃O⁺ on the carbon without OH.",
+      "why": []
+    },
+    "ke_acid2": {
+      "text": "Now C=O⁺–H: the + sits on O, which has a full octet.",
+      "why": []
+    },
+    "ke_acid3": {
+      "text": "Water takes the H⁺ off the O: the C=O (keto) form, a ketone. Two steps, and the H on O is not the one that ends on C.",
+      "why": [
+        "Keto and enol are tautomers: they differ only in where one H and one π bond sit. The C=O form is far more stable."
+      ]
+    },
+    "yhb_meet": {
+      "text": "A bulky borane (R₂BH; drawn BH₂) meets the C≡C. Your slides use disiamylborane so that it adds only once.",
+      "why": []
+    },
+    "yhb_borane": {
+      "text": "A vinylborane: B on the less substituted carbon, H on the other, on the same face. One C=C is left.",
+      "why": []
+    },
+    "yhb_enol": {
+      "text": "H₂O₂/HO⁻ swaps B for OH: an enol, with OH on the end carbon (anti-Markovnikov).",
+      "why": []
+    },
+    "ke_base": {
+      "text": "The enol flips in base: HO⁻ takes the H off the O (an enolate), then the carbon takes H⁺ from water. The C=O form: an aldehyde from a terminal alkyne.",
+      "why": [
+        "In base the order is the reverse of acid: the O–H goes first, then the C–H forms."
+      ]
+    },
+    "yh2_meet": {
+      "text": "H₂ on a metal surface ({cat}). The H–H bond splits on the metal and the alkyne lies flat on it.",
+      "why": []
+    },
+    "yh2_deliver": {
+      "text": "Both H's come from the metal, on the same face (syn). One π bond goes.",
+      "why": []
+    },
+    "yh2_cis": {
+      "text": "Lindlar's catalyst is poisoned: too slow to hydrogenate the alkene, so H₂ stops here. Both H's on the same side: the cis alkene.",
+      "why": []
+    },
+    "yh2_alkene_full": {
+      "text": "An ordinary metal (Pd/C, Pt, Ni) is too active to stop at the alkene…",
+      "why": []
+    },
+    "yh2_second": {
+      "text": "…so a second H₂ adds to the C=C on the same surface: the alkane. The alkene is lost.",
+      "why": []
+    },
+    "na_meet": {
+      "text": "Sodium metal in liquid NH₃. Na gives its one outer electron away easily: drawn Na•.",
+      "why": []
+    },
+    "na_e1": {
+      "text": "Fishhook: one electron moves from Na into the C≡C (into its empty π* orbital).",
+      "why": []
+    },
+    "na_radanion": {
+      "text": "A radical anion: one carbon has a lone electron (•), the other a lone pair (−). Na⁺ is left.",
+      "why": []
+    },
+    "na_h1": {
+      "text": "The carbanion takes H⁺ from NH₃ (a weak acid, but the carbanion is a very strong base). NH₂⁻ is left.",
+      "why": []
+    },
+    "na_vinylrad": {
+      "text": "A vinyl radical. Fishhook: a second Na gives a second electron to it.",
+      "why": []
+    },
+    "na_anion": {
+      "text": "A vinyl anion. It isn't held on a surface, so it settles in the less crowded shape: the two R groups far apart (trans).",
+      "why": [
+        "Lindlar has no such freedom: both H's arrive from the same face of the metal, so it gives cis."
+      ]
+    },
+    "na_h2": {
+      "text": "The vinyl anion takes the second H⁺ from NH₃, on the side away from the R group.",
+      "why": []
+    },
+    "na_done": {
+      "text": "The trans (E) alkene: the two H's on opposite sides.",
+      "why": []
+    },
+    "yoz_meet": {
+      "text": "O₃ meets the C≡C of an internal alkyne.",
+      "why": []
+    },
+    "yoz_cut": {
+      "text": "The C≡C is cut and each carbon becomes COOH: two carboxylic acids.",
+      "why": [
+        "A terminal alkyne isn't drawn here: your slides give CO₂ for the end carbon, an answer key may give formic acid."
+      ]
+    },
+    "de_meet": {
+      "text": "NaNH₂ (NH₂⁻) meets a dihalide: an H and a halogen sit on neighbouring carbons, ready for E2.",
+      "why": []
+    },
+    "de_e2a": {
+      "text": "E2 #1, one step. Arrow 1: NH₂⁻ takes the H. Arrow 2: the C–H electrons form a π bond. Arrow 3: the C–{X} bond breaks.",
+      "why": []
+    },
+    "de_vinyl": {
+      "text": "A vinyl halide: one C=C, with a halogen still on it.",
+      "why": []
+    },
+    "de_e2b": {
+      "text": "E2 #2: a second NH₂⁻ takes the next H, and the second halogen leaves. A strong base is needed: this H is on a C=C carbon.",
+      "why": []
+    },
+    "de_alkyne": {
+      "text": "The C≡C: two eliminations, two π bonds.",
+      "why": []
+    },
+    "de_third": {
+      "text": "This is a terminal alkyne, and its H (pKa 25) is taken at once by a third NH₂⁻ (that is why 3 equivalents are used).",
+      "why": []
+    },
+    "de_acetylide": {
+      "text": "The acetylide ion. It stays like this until the workup.",
+      "why": []
+    },
+    "de_water": {
+      "text": "Water (the workup) gives H⁺ back to the acetylide: the terminal alkyne.",
+      "why": []
+    },
+    "dhx_meet": {
+      "text": "H–{X} meets a conjugated diene (C=C–C=C). H⁺ will go to an end carbon.",
+      "why": []
+    },
+    "dhx_arrows": {
+      "text": "Arrow 1: the end C=C takes H⁺. Arrow 2: the H–{X} bond breaks.",
+      "why": []
+    },
+    "dhx_allyl": {
+      "text": "An allylic cation: the + is shared by two carbons through the other C=C (the two drawings are resonance forms of one ion).",
+      "why": [
+        "That is why H⁺ goes to an end carbon: the + lands next to the other C=C, where it can spread."
+      ]
+    },
+    "dhx_near": {
+      "text": "{X}⁻ bonds to the carbon next to the new H: 1,2-addition. This is the faster path (the kinetic product), so it wins cold.",
+      "why": [
+        "Cold, the products can't go back to the cation, so whichever forms faster stays."
+      ]
+    },
+    "dhx_far": {
+      "text": "{X}⁻ bonds at the far end of the allylic cation, and the C=C moves to the middle: 1,4-addition. Its C=C has more groups on it, so it is more stable: it wins warm (the thermodynamic product).",
+      "why": [
+        "Warm, the products can go back to the cation, so the more stable one collects."
+      ]
+    },
+    "dhx_done_near": {
+      "text": "The 1,2-product.",
+      "why": []
+    },
+    "dhx_done_far": {
+      "text": "The 1,4-product: the C=C now sits between the two middle carbons.",
+      "why": []
+    },
+    "da_meet": {
+      "text": "The diene in its s-cis U shape and the dienophile beside it. Only the s-cis shape can reach.",
+      "why": [
+        "A diene held s-trans (stretched out) can't react; one locked s-cis (cyclopentadiene) reacts very fast."
+      ]
+    },
+    "da_arrows": {
+      "text": "Three arrows at once, round a ring of six atoms: no ions, no intermediate (a pericyclic reaction).",
+      "why": []
+    },
+    "da_ts": {
+      "text": "One transition state: two new σ bonds forming, three π bonds shifting.",
+      "why": []
+    },
+    "da_ring": {
+      "text": "A cyclohexene: two new C–C bonds, and the new C=C between the diene's two middle carbons. Groups keep their places (cis stays cis).",
+      "why": [
+        "Out + out (or in + in) diene groups end cis; out + in end trans."
+      ]
+    },
+    "da_endo": {
+      "text": "Endo rule: the dienophile's C=O (or C≡N) group tucked under the diene, so it ends cis to the diene's “out” groups.",
+      "why": []
+    }
+  },
+  "stereo": {
+    "inversion": "The carbon was {from}; after inversion it is {to}.",
+    "inversion_same": "The groups inverted. The letter stays {to} here because the new group changes the priorities.",
+    "inversion_cistrans": "The ring carbon inverted, so cis becomes trans (or trans becomes cis).",
+    "undefined": "The starting carbon was drawn without wedges, so no stereo is claimed. With wedges you'd see inversion.",
+    "none": "The reacting carbon is not a stereocentre, so there's nothing to invert visibly.",
+    "racemic": "The flat C⁺ was attacked from both faces, so both configurations at that carbon form (racemic there; with another stereocentre present, a mixture of diastereomers).",
+    "sn1_none": "The carbon that was attacked is not a stereocentre in the product, so there's no stereo to report.",
+    "ez": "This is the {ez} isomer.",
+    "ez_none": "This C=C can't be E/Z.",
+    "ez_unknown": "The E/Z geometry here depends on the 3D arrangement, which isn't covered yet, so no E/Z is claimed.",
+    "retention": "The carbon keeps its configuration (retention)."
+  },
+  "glossary": {
+    "osmate ester": "Osmate ester: the five-membered ring OsO₄ makes with both C=C carbons on one face; cutting Os off leaves a cis diol.",
+    "mercurinium ion": "Mercurinium ion: Hg(OAc)⁺ bridging the two C=C carbons (like a halonium ion), so no free carbocation and no shift.",
+    "allylic": "Allylic: the sp³ carbon next to a C=C (and its H's). Allylic C–H bonds are weak because the radical left behind is shared by resonance.",
+    "diol": "Diol: a molecule with two OH groups; a 1,2-diol (vicinal diol) has them on neighbouring carbons.",
+    "Markovnikov's rule": "Markovnikov's rule: in HX or H₃O⁺ addition, H⁺ goes to the C=C carbon that leaves the more stable carbocation, so X (or OH) ends up on the more substituted carbon.",
+    "halonium ion": "Halonium ion: a three-membered ring with a positive halogen (Br⁺, Cl⁺) bonded to two carbons. It blocks one face, so the nucleophile adds from the other (anti).",
+    "anti addition": "Anti addition: the two new groups add to opposite faces of the C=C (Br₂, halohydrins; trans in a ring).",
+    "syn addition": "Syn addition: the two new groups add to the same face of the C=C (hydroboration, hydrogenation, epoxidation).",
+    "radical": "Radical: an atom or group with one unpaired electron (drawn as a dot). Stability: 3° > 2° > 1° > CH₃; allylic and benzylic are best.",
+    "fishhook arrow": "Fishhook arrow: a curved arrow with a single barb. It moves one electron (radical steps); a full arrowhead moves two.",
+    "homolytic cleavage": "Homolytic cleavage: a bond breaks evenly, one electron to each atom, giving two radicals (needs heat or light).",
+    "chain reaction": "Chain reaction: initiation makes radicals; propagation steps each use a radical and make a new one, so the cycle repeats; termination joins two radicals and stops it.",
+    "organoborane": "Organoborane: a compound with a C–B bond, made by hydroboration. H₂O₂/HO⁻ then swaps B for OH with retention.",
+    "peroxy acid": "Peroxy acid (peracid): RCO₃H, a carboxylic acid with an extra O (e.g. mCPBA). It gives one O to a C=C to make an epoxide.",
+    "epoxide": "Epoxide (oxirane): a three-membered ring of two carbons and one O. The ring is strained, so nucleophiles open it from the back (anti).",
+    "concerted": "Concerted: all the bond changes happen in one step, with one transition state and no intermediate.",
+    "Hammond postulate": "Hammond postulate: a transition state looks most like the species (reactant or product) closest to it in energy. An uphill step has a product-like transition state.",
+    "nucleophile": "Nucleophile (Nu): an electron-rich species that donates an electron pair to form a new bond with an electron-poor atom. 'Nucleus-loving'.",
+    "electrophile": "Electrophile: an electron-poor atom or molecule that accepts an electron pair. Here, the δ+ carbon bonded to the leaving group.",
+    "electronegativity": "Electronegativity: how strongly an atom pulls shared bonding electrons towards itself. F > O > Cl > N > Br > I > C > H.",
+    "backside attack": "Backside attack: the nucleophile approaches the carbon from the side opposite the leaving group (180°). Required for SN2.",
+    "antibonding orbital": "Antibonding orbital (σ*): an empty orbital of the C–LG bond. Filling it with the nucleophile's electrons breaks the C–LG bond.",
+    "transition state": "Transition state (‡): the highest-energy arrangement along the path, with bonds partly made and partly broken. It lasts for one vibration and can't be isolated.",
+    "bimolecular": "Bimolecular: two species (nucleophile and substrate) take part in the slow step, so rate = k[substrate][Nu].",
+    "leaving group": "Leaving group (LG): the atom or group that leaves with the bonding electron pair. Good LGs are weak bases: I⁻ > Br⁻ > Cl⁻, and sulfonates (OTs, OMs). OH⁻ and F⁻ are poor.",
+    "Walden inversion": "Walden inversion: the three groups on the attacked carbon flip to the other side, like an umbrella turning inside out. Every SN2 does this.",
+    "stereospecific": "Stereospecific: each stereoisomer of the starting material gives a specific stereoisomer of the product (SN2, E2). SN1 is not: it gives both.",
+    "carbocation": "Carbocation: a carbon with only three bonds, six electrons and a + charge. Flat (sp²) with an empty p orbital. Stability: 3° > 2° > 1° > methyl; allylic/benzylic are extra stable.",
+    "hyperconjugation": "Hyperconjugation: neighbouring C–H and C–C bonds share a little of their electron density with an empty p orbital, stabilising a carbocation. More neighbouring carbons → more stabilisation.",
+    "intermediate": "Intermediate: a real species in a dip of the energy diagram (e.g. a carbocation). Unlike a transition state, it can live long enough to react in different ways.",
+    "rate-determining step": "Rate-determining step: the slowest step (the highest hump). Its reactants set the rate law.",
+    "unimolecular": "Unimolecular: only one species takes part in the slow step, so rate = k[substrate]. The 1 in SN1 and E1.",
+    "resonance": "Resonance: when one structure can be drawn in two or more ways that differ only in where electrons are. The real species is a blend; spreading charge stabilises it.",
+    "1,2-shift": "1,2-shift: an H (as hydride), alkyl group or ring bond moves with its electron pair from a carbon to the neighbouring C⁺, making a more stable cation.",
+    "ring expansion": "Ring expansion: a 1,2-shift of a ring bond to a C⁺ just outside the ring. The ring grows by one carbon (e.g. 5 → 6), relieving ring strain.",
+    "ring strain": "Ring strain: extra energy in small rings from squeezed bond angles and eclipsed bonds. Cyclopropane > cyclobutane > cyclopentane > cyclohexane (almost none).",
+    "protic solvent": "Polar protic solvent: has O–H or N–H (water, alcohols). Stabilises ions and carbocations, and cages anionic nucleophiles with hydrogen bonds.",
+    "solvolysis": "Solvolysis: a reaction where the solvent (water, an alcohol) is the nucleophile.",
+    "racemic": "Racemic: a 50:50 mixture of two enantiomers. Optically inactive; drawn with plain lines on problem sets.",
+    "oxonium ion": "Oxonium ion: an oxygen with three bonds and a + charge (e.g. R–OH₂⁺).",
+    "proton transfer": "Proton transfer: an H⁺ moves from one atom to another (an acid–base step). Fast; many problem sets say to neglect these steps.",
+    "base": "Base: a species that removes a proton (H⁺) with its lone pair. Strong bases (HO⁻, RO⁻, t-BuO⁻) favour E2.",
+    "anti-periplanar": "Anti-periplanar: the H and the leaving group are in one plane, 180° apart (on opposite sides of the C–C bond). Required for E2.",
+    "Zaitsev's rule": "Zaitsev's rule: in elimination the more substituted alkene (more carbons on the C=C) is usually major, because it is more stable.",
+    "Hofmann product": "Hofmann product: the less substituted alkene, which becomes major with a bulky base (t-BuO⁻) that takes the most reachable H.",
+    "entropy": "Entropy: disorder. Elimination makes more molecules than it uses, so higher temperature (heat) favours it.",
+    "catalyst": "Catalyst: speeds up a reaction and is given back at the end (like H⁺ in acid-catalysed dehydration).",
+    "tosylate": "Tosylate (OTs): a p-toluenesulfonate ester, R–O–SO₂–C₆H₄–CH₃. An excellent leaving group made from an alcohol and TsCl without touching the C–O bond.",
+    "retention": "Retention: the carbon keeps its original 3D arrangement (no bonds to it were broken)."
+  },
+  "path": {
+    "substrate": {
+      "methyl": "Methyl: no carbons on the reacting carbon, so the back is wide open. SN2 only; a methyl cation is far too unstable for SN1.",
+      "1": "1° (primary): one carbon on the reacting carbon. The back is open, so SN2 is fast; a 1° cation is too unstable for SN1 (unless allylic/benzylic).",
+      "2": "2° (secondary): two carbons on the reacting carbon. Every path is possible, so the reagent and solvent decide.",
+      "3": "3° (tertiary): three carbons block the back, so no SN2. The 3° cation is stable, so SN1/E1, or E2 with a strong base.",
+      "vinyl": "The leaving group is on a C=C carbon (vinyl). No SN1, SN2, E1 or E2 here.",
+      "aryl": "The leaving group is on a benzene ring carbon (aryl). No SN1, SN2, E1 or E2 here."
+    },
+    "reagent": {
+      "nuc": "Strong nucleophile, weak base: it prefers to attack carbon (substitution) rather than pull off a proton.",
+      "nucbase": "Strong nucleophile and strong base: substitution and elimination compete; the substrate class decides.",
+      "bulky": "Strong but bulky base: too crowded to reach carbon, so it pulls off the most reachable β-H (elimination).",
+      "weak": "Weak nucleophile, weak base (neutral): it waits for a carbocation to form first (SN1/E1).",
+      "activator": "Turns the poor OH leaving group into a good one first."
+    },
+    "additionRole": {
+      "HX": "Adds across the C=C: H goes to the carbon that already has more H's, and X goes to the other carbon (Markovnikov). The cation can shift.",
+      "acid": "Acid catalyst: H adds to the C=C, then water (assumed present) adds to the cation (hydration).",
+      "H3O": "Adds water across the C=C: H goes to the carbon with more H's, OH to the other carbon (Markovnikov). The cation can shift.",
+      "X2": "Adds across the C=C through a bridged halonium ion: the two halogens end up on opposite faces (anti).",
+      "BH3": "Borane adds across the C=C in one step: B to the less substituted carbon, H to the other, both on the same face (syn). Stops at the organoborane.",
+      "BH3ox": "Hydroboration then oxidation: OH ends up on the less substituted carbon (anti-Markovnikov), on the same face as the new H (syn).",
+      "workup": "A second half of a two-part step: it follows BH3, O3 or Hg(OAc)2 and is not a reaction by itself.",
+      "H2": "H2 alone does not add to a C=C: it needs a metal catalyst.",
+      "H2cat": "Adds two H to the same face of the C=C (syn), from the metal surface.",
+      "peracid": "Delivers one O to the C=C in one step (syn): an epoxide.",
+      "O3": "Ozone cuts the C=C; it needs its second part (DMS or H2O2) to give a final product.",
+      "O3red": "Cuts the C=C into two C=O (aldehydes or ketones).",
+      "O3ox": "Cuts the C=C; an H on a cut carbon ends up as C-OH (carboxylic acid).",
+      "OsO4": "Adds two OH to the same face of the C=C (syn).",
+      "KMnO4": "Cold, basic KMnO4: two OH on the same face (syn). Hot: it cuts the C=C.",
+      "KMnO4hot": "Hot KMnO4 cuts the C=C and oxidises each carbon.",
+      "Hg": "Mercury adds across the C=C and needs NaBH4 as its second part.",
+      "Hgred": "Oxymercuration then demercuration: OH to the more substituted carbon (Markovnikov), no shifts.",
+      "NBS": "A low level of Br2 and light: Br goes on the allylic carbon (next to the C=C) by a radical chain."
+    },
+    "solvent": {
+      "protic": "Polar protic solvent (has O–H): stabilises ions and the carbocation, and 'cages' the nucleophile with hydrogen bonds. Favours SN1/E1.",
+      "aprotic": "Polar aprotic solvent (no O–H): dissolves salts but leaves the anion 'naked' and reactive. Favours SN2/E2.",
+      "heat": "Heat favours elimination, because it makes more molecules (entropy)."
+    }
+  },
+  "ui": {
+    "introTag": "Between steps",
+    "additionReagent": "addition reagent: adds across a C=C (Ch 8)",
+    "noProductYet": "no product yet",
+    "comingSoon": "The {pw} animation for this case isn't available yet. The prediction and products above are already from the rules.",
+    "estimated": "estimated",
+    "rankingMode": "{n} molecules in the editor: ranking mode. Draw one molecule to predict a reaction.",
+    "nameOffline": "name unavailable offline",
+    "noName": "No name: PubChem has no record and the built-in namer can't name it.",
+    "hillCaption": "Energy (schematic, not to scale)",
+    "meterCaption": "How stable is it now?",
+    "pullCaption": "Nu pull",
+    "quizToggle": "Quiz me",
+    "skipProton": "Skip proton transfers",
+    "quizRight": "Right!",
+    "quizWrong": "Not quite.",
+    "quizSkipped": "Answer:",
+    "quizTag": "QUIZ",
+    "protonTag": "proton transfer",
+    "yes": "Yes",
+    "no": "No",
+    "offerMinor": "{other} also competes here. See it?",
+    "offerMajor": "{other} is the major path here. See it?",
+    "offerButton": "▶ See {other}",
+    "activationWatch": "▶ Watch step 1",
+    "densityKey": "Glow: red = electron-rich, blue = electron-poor, faint = about neutral. Amber = a bond's electrons (thin = weak, off-centre = polar). +→ = dipole (points to the electron-rich end).",
+    "stale": "These results and the mechanism are for the earlier substrate. The editor (and the Viewer) now hold the product: press Predict to react it, e.g. as step 2.",
+    "view3d": "Add to 3D",
+    "final3d": "This product in 3D (drag to rotate). A computed shape: OpenChemLib conformer, MMFF94s+.",
+    "final3dRacemic": "This product in 3D (drag to rotate). It forms as a racemic mixture: only one of the two mirror images is shown. Computed shape (OpenChemLib, MMFF94s+).",
+    "final3dNone": "No 3D model could be built for this structure.",
+    "final3dLabel": "3D model of the product",
+    "sceneNote": "Show the reaction's molecules in the 3D scene (tap to switch each on or off; they appear left to right):",
+    "sceneSubstrate": "substrate",
+    "sceneEmpty": "Press Predict: the reaction's reagent, leaving group and products can then be added here, next to the substrate.",
+    "layers": {
+      "skeleton": "Skeleton",
+      "glow": "Atom glow",
+      "density": "Bond density",
+      "dipoles": "Dipoles",
+      "arrows": "Curved arrows",
+      "orbitals": "Orbitals",
+      "labels": "Labels"
+    },
+    "layersCaption": "Show:"
+  },
+  "quiz": {
+    "diol_face": {
+      "q": "Quiz: do the two O's add to the same face of the C=C, or to opposite faces?",
+      "options": {
+        "same": "Same face",
+        "opposite": "Opposite faces"
+      },
+      "explain": "Same face: both O's come from one metal atom on one side of the C=C ([[syn addition]]), giving a cis diol."
+    },
+    "om_shift": {
+      "q": "Quiz: can a 1,2-shift happen at this point?",
+      "explain": "No: the bridge means there is never a free carbocation, so nothing shifts. That is why oxymercuration is used instead of H₃O⁺ when H₃O⁺ would rearrange."
+    },
+    "allylic_h": {
+      "q": "Quiz: which carbon does Br• take an H from? Tap it.",
+      "explain": "An allylic carbon, next to the C=C: the radical left there is shared with the far C=C carbon by resonance, so that C–H is the weakest."
+    },
+    "aldehyde_end": {
+      "q": "Quiz: under these oxidising conditions, what does an aldehyde end (C=O with an H) become?",
+      "options": {
+        "acid": "A carboxylic acid",
+        "aldehyde": "It stays an aldehyde"
+      },
+      "explain": "A carboxylic acid: the oxidant turns the C–H on the carbonyl carbon into C–OH."
+    },
+    "add_h": {
+      "q": "Quiz: which C=C carbon will the H⁺ bond to? Tap it.",
+      "explain": "H⁺ bonds to the carbon that leaves the more stable carbocation on its partner: H to the less substituted end, the + on the more substituted one ([[Markovnikov's rule]])."
+    },
+    "hal_face": {
+      "q": "Quiz: which face does {Nu} attack from?",
+      "options": {
+        "front": "The same face as the bridge",
+        "back": "The opposite face"
+      },
+      "explain": "The opposite face: the bridging {X} blocks its own face, and the empty σ* orbitals point out of the back. So the two {X} atoms end up anti."
+    },
+    "water_carbon": {
+      "q": "Quiz: which carbon does water attack? Tap it.",
+      "explain": "The more substituted carbon: it carries more of the δ+ in the bridged ion, so OH ends up there and {X} on the other carbon."
+    },
+    "br_end": {
+      "q": "Quiz: which C=C carbon does Br• bond to? Tap it.",
+      "explain": "Br• adds to the less substituted end, so the unpaired electron lands on the more substituted carbon: the more stable radical (3° > 2° > 1°)."
+    },
+    "which_h": {
+      "q": "Quiz: which carbon does {X}• take an H from? Tap it.",
+      "explain": "{X}• takes the H on the carbon whose C–H bond is weakest: the one that leaves the most stable radical (3° > 2° > 1° > CH₃)."
+    },
+    "boron_carbon": {
+      "q": "Quiz: which C=C carbon does B bond to? Tap it.",
+      "explain": "B goes to the less substituted carbon (less crowded), and H to the more substituted one."
+    },
+    "same_face": {
+      "q": "Quiz: do B and H add to the same face of the C=C, or to opposite faces?",
+      "options": {
+        "same": "Same face",
+        "opposite": "Opposite faces"
+      },
+      "explain": "Same face: B and H come from one B–H bond, so they reach the two carbons from the same side ([[syn addition]])."
+    },
+    "metal_face": {
+      "q": "Quiz: which face of the C=C touches the metal?",
+      "options": {
+        "less": "The less crowded face",
+        "more": "The more crowded face"
+      },
+      "explain": "The less crowded face: bulky groups on the other face would bump into the flat metal surface. Both H's then add to that face."
+    },
+    "epox_attack": {
+      "q": "Quiz: which carbon does {Nu} attack? Tap it.",
+      "explain": "With acid: the more substituted (3°) carbon, which holds more δ+. With a base: the less substituted carbon, which is less crowded."
+    },
+    "attack": {
+      "q": "Quiz: tap the atom {Nu} attacks.",
+      "explain": "{Nu} attacks the δ+ carbon that holds {LG} (Cα), from the back side."
+    },
+    "attack_cation": {
+      "q": "Quiz: which carbon will {Nu} bond to? Tap it.",
+      "explain": "The nucleophile bonds to the carbon that carries the + (the empty p orbital)."
+    },
+    "shift": {
+      "q": "Quiz: will this {cation} cation rearrange (shift)? Yes or No.",
+      "explainYes": "Yes: a neighbouring H, CH₃ or ring bond can move over and give a more stable cation, so it shifts.",
+      "explainYesNotTaken": "Yes, it can: a shift gives a more stable cation, and that is the major path. This card follows the other path, where {Nu} traps the cation before it shifts (minor product).",
+      "explainNo": "No: no neighbouring H, CH₃ or ring bond can move to make a more stable cation, so it stays put."
+    },
+    "beta_e1": {
+      "q": "Quiz: which carbon loses an H to give the major alkene? Tap it.",
+      "explain": "The H comes from the β-carbon that gives the more substituted, more stable alkene (Zaitsev)."
+    },
+    "beta_e2": {
+      "q": "Quiz: which carbon loses an H to give the major alkene? Tap it.",
+      "explain": "Small strong base: the β-carbon giving the more substituted alkene (Zaitsev). Bulky base: the most reachable β-H, usually on the end CH₃ (Hofmann)."
+    },
+    "activate_o": {
+      "q": "Quiz: which atom of the alcohol does the reagent react with first? Tap it.",
+      "explain": "The O: its lone pairs attack the reagent. The C–O bond is not touched in this step."
+    },
+    "attack_allyl": {
+      "q": "Quiz: which carbon can {Nu} bond to? Tap one.",
+      "explain": "Either end: the + is shared by both ends of the allylic cation (resonance), so {Nu} can bond at either one. That is why two products form."
+    },
+    "acet_pka": {
+      "q": "Quiz: which is the weaker acid, the alkyne C–H or NH₃?",
+      "options": {
+        "alkyne": "The alkyne (pKa 25)",
+        "nh3": "NH₃ (pKa 35)"
+      },
+      "explain": "NH₃: higher pKa means weaker acid. The reaction goes toward the weaker acid, so NH₂⁻ takes the alkyne's H completely."
+    },
+    "lindlar_stop": {
+      "q": "Quiz: why does H₂ stop at the alkene with Lindlar's catalyst?",
+      "options": {
+        "poison": "The catalyst is poisoned: too weak for a C=C",
+        "fast": "The alkene can't reach the metal"
+      },
+      "explain": "Lindlar's catalyst is deliberately poisoned (lead, quinoline), so it reduces only the more reactive C≡C."
+    },
+    "na_trans": {
+      "q": "Quiz: how does the vinyl anion settle?",
+      "options": {
+        "apart": "R groups far apart (trans)",
+        "same": "R groups on the same side (cis)"
+      },
+      "explain": "Far apart: nothing holds it to one face, so it takes the less crowded shape, and the product is trans."
+    },
+    "diene_temp": {
+      "q": "Quiz: which product wins, 1,2 or 1,4?",
+      "options": {
+        "12": "Always 1,2",
+        "14": "Always 1,4",
+        "depends": "It depends on the temperature"
+      },
+      "explain": "It depends: cold gives mostly 1,2 (forms faster: kinetic); warm gives mostly 1,4 (more stable: thermodynamic)."
+    },
+    "da_scis": {
+      "q": "Quiz: which diene shape reacts?",
+      "options": {
+        "u": "s-cis (a U)",
+        "z": "s-trans (stretched out)"
+      },
+      "explain": "s-cis: both ends must reach the dienophile's two carbons at once."
+    },
+    "da_endo": {
+      "q": "Quiz: where does the dienophile's C=O sit in the transition state?",
+      "options": {
+        "under": "Tucked under the diene (endo)",
+        "away": "Pointing away (exo)"
+      },
+      "explain": "Under the diene (endo): its π system overlaps with the diene's. So it ends up cis to the diene's out groups."
+    }
+  },
+  "compete": {
+    "_about": "Key 'major>minor': why the minor pathway is minor here. Shown after the offer line.",
+    "SN1>E1": "Same carbocation, different ending: the solvent can pull off a β-H instead of bonding to C⁺. Your course counts substitution as the major answer for a weak nucleophile in a protic solvent; heat makes E1 more important.",
+    "E1>SN1": "Same carbocation: with heat and a poor nucleophile, losing a β-H wins over being trapped.",
+    "SN2>E2": "{Nu} is a base as well as a nucleophile, but this {class} carbon's back side is open enough that substitution wins.",
+    "E2>SN2": "{Nu} can also attack carbon, but the {class} carbon is crowded and/or the base is strong or bulky, so taking a β-H is easier.",
+    "generic": "Both pathways happen with these conditions; the lamps show which one is major."
+  },
+  "reagentTypes": {
+    "_about": "Shown when a reagent isn't in the catalogue: how to recognise each of the four types, and what it does. Same four boxes the rules use (docs/mechanisms-plan.md).",
+    "intro": "How to tell which type a reagent is:",
+    "nuc": {
+      "name": "Strong Nu, weak base",
+      "spot": "A negative charge on S, N, C or a halide (I⁻, Br⁻, CN⁻, N₃⁻, RS⁻), or a carboxylate (RCOO⁻). The charge is on a big or well-stabilised atom, so it doesn't want an H⁺ much.",
+      "does": "Attacks carbon: SN2 at methyl/1°/2°. With 3° it can't reach the back, so it waits for SN1 in a protic solvent."
+    },
+    "nucbase": {
+      "name": "Strong Nu + strong base",
+      "spot": "A negative O on H or a small carbon: HO⁻, CH₃O⁻, EtO⁻.",
+      "does": "Can attack carbon or pull off a β-H: SN2 wins at 1°, E2 wins at 2° and 3°."
+    },
+    "bulky": {
+      "name": "Bulky strong base",
+      "spot": "A negative O on a crowded (tertiary) carbon, like t-BuO⁻, or a hindered neutral base like DBU.",
+      "does": "Too crowded to reach carbon, so it pulls off the most reachable β-H: E2, often the less substituted (Hofmann) alkene."
+    },
+    "weak": {
+      "name": "Weak Nu / weak base",
+      "spot": "A neutral molecule with an O–H: water or an alcohol. No charge.",
+      "does": "Too weak to push anything out. It waits for a carbocation: SN1/E1 at 2° and 3° (or allylic/benzylic) in a protic solvent."
+    },
+    "typed": "“{text}” isn’t in the reagent list, so the app can’t tell its type from the name. Compare it with the four types below. To use it, draw it under “Draw the reagent”: the rules will then estimate its type from the structure.",
+    "noRule": "None of the rules fit this structure: it has no negative charge on O, S, N, C or a halide, and no neutral O–H. If it is an acid or an activator (H₂SO₄, HBr, PBr₃, SOCl₂, TsCl), type its name instead. Otherwise pick the type that fits it:",
+    "guessed": "The rules estimated this type from the structure (marked estimated). Check it against the four types below, and pick another if it fits better:",
+    "substrateTyped": "“{text}” looks like the name of the substrate (the molecule with the leaving group), not a reagent. The substrate goes in the Draw window (or the name box at the top). The reagent box is for what you add to it, like NaOEt, EtOH or NaI.",
+    "substrateDrawn": "This drawing has a leaving group on carbon ({lg}), so it looks like the substrate, not a reagent. The substrate goes in the main Draw window. Draw only what you add to it here (like NaOEt or EtOH), or tap a chip.",
+    "useAsSubstrate": "Use it as the substrate"
+  },
+  "orbitals": {
+    "sigmaStar": "σ* (empty)",
+    "pShared": "p: Nu···C···LG",
+    "sigmaShift": "σ bond that shifts",
+    "faces": "Nu: either face",
+    "hyper": "σ C–H → empty p",
+    "sigmaCH": "σ C–H → p",
+    "antiCH": "σ C–H, anti to σ*",
+    "piForm": "π forming",
+    "pi": "π bond"
+  },
+  "sequence": {
+    "addStep": "+ Add step 2 (multistep sequence)",
+    "editing": "Editing step {n} of {total}. Each step has its own reagent, solvent and heat. Step 2 runs on the major product of step 1 (or the one you pick).",
+    "needReagent": "Step {n}: pick a reagent first.",
+    "needSolvent": "Step {n}: pick a solvent.",
+    "parseError": "Couldn’t read that sequence:",
+    "title": "Sequence",
+    "start": "start",
+    "yourPick": "your pick",
+    "notRun": "not run",
+    "stopShort": "stopped",
+    "notCovered": "not covered yet",
+    "stopped": "The sequence stops at this step.",
+    "watchAll": "▶ Watch all steps",
+    "showing": "Showing step {n} of {total}. Tap a step to see its decision path and products.",
+    "carried": "→ goes on to step {n}",
+    "continueFrom": "Continue step {n} from this",
+    "activatedNote": "OH → sulfonate ester (a good leaving group). The next step works on this.",
+    "stepTitle": "Step {n} of {total}: {what}",
+    "nextText": "Next: step {n} of {total} ({what}) works on this product.",
+    "nextButton": "▶ Step {n}",
+    "nextStops": "Step {n} stops here, so the sequence ends.",
+    "seeStep": "See step {n}",
+    "bridge": {
+      "activated": "What changed in step {k}: the OH became {LG}. Why is that a better [[leaving group]]? When it leaves, it takes the bonding electrons away as {LGion}, a very weak base: the negative charge is spread over three oxygens by resonance. OH⁻ is a strong base, so it holds on to carbon. Now {Reagent} can push it out.",
+      "newLG": "What changed in step {k}: {prev} swapped the OH for {LG}. {LGion} is a weak base (the conjugate base of a strong acid), so it is a good [[leaving group]]. The {class} carbon is now ready for {Reagent}.",
+      "generic": "Step {k}'s product is now the substrate: a {class} carbon with {LG} as the [[leaving group]]. Step {next} uses {Reagent} on it.",
+      "retention": "The C–O bond wasn't broken, so the carbon kept its configuration ([[retention]]).",
+      "inversion": "Step {k} inverted the configuration at that carbon (backside attack), and the product carries that forward.",
+      "racemic": "Step {k} went through a flat carbocation, so that carbon is now a mix of both configurations."
+    }
+  },
+  "grid": {
+    "title": "Which pathway wins?",
+    "intro": "Substrate class × reagent type, read straight from the app's decision table, so it always matches what Predict says. Bold = major, “>” = then minor, “≈” = competing. Tap a cell for why, an example and Try it.",
+    "solvent": "Solvent:",
+    "usual": "usual for the reagent",
+    "protic": "polar protic",
+    "aprotic": "polar aprotic",
+    "heat": "🔥 Heat",
+    "fixedNote": "The three alcohol columns use their usual conditions (HBr in water; PBr₃ in ether; H₂SO₄ with heat).",
+    "pickRow": "Substrate:",
+    "legend": "★ course rule (from your answer key) · ⚑ textbooks disagree · ⇄ changes with solvent or heat",
+    "major": "Major",
+    "minor": "Minor",
+    "competing": "Competing",
+    "noReaction": "No reaction",
+    "notCovered": "Not covered yet",
+    "why": "Why",
+    "course": "★ Course rule",
+    "disagree": "⚑ Textbooks disagree here. The app follows the rule shown; check what your instructor expects.",
+    "example": "Example",
+    "tryIt": "Try it",
+    "variants": "With other conditions",
+    "heatOn": "heat",
+    "heatOff": "no heat",
+    "tsNote": "TsCl / MsCl + pyridine only turn an alcohol's OH into a leaving group (no change at carbon); use them as step 1 of a sequence."
+  }
+}

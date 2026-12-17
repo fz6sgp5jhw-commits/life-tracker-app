@@ -1,0 +1,14 @@
+/* The app's look, taken from the Town: warm paper, brown ink, pixel headings. Shared by Today, Plan,
+   Bank, Records and Study so leaving the Town doesn't feel like leaving the app. */
+@import url("https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap");
+:root {
+  --bg: light-dark(#FBEBDD, #1E1712); --ink: light-dark(#3A2214, #F3E6D6); --muted: light-dark(#8A5A3C, #C9AE92);
+  --card: light-dark(#FFFDF6, #2A2019); --line: light-dark(#E7C9A6, #4A3828); --accent: light-dark(#C9692E, #F5C76B);
+  --warn: light-dark(#B2402A, #F2A58A);
+}
+/* Look C (D0): the pixel font everywhere, not only headings. Code keeps its monospace. */
+body, input, textarea, select, button, h1, h2, h3, .lv-kind, nav a { font-family: "Pixelify Sans", ui-rounded, system-ui, sans-serif; letter-spacing: .2px; }
+code, pre, .code { font-family: ui-monospace, Menlo, monospace; }
+h1 { font-weight: 700; }
+button.main { color: light-dark(#FFFDF6, #1E1712) !important; }
+.card, .rec, .list a { box-shadow: 0 2px 0 var(--line); }
