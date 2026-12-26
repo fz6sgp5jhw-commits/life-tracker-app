@@ -1,0 +1,282 @@
+// Physics Lens — topic readings (phase P2): the short textbook reading at the top of each topic page, with one picture.
+// A lesson topic starts from its own recap (js/packs/mech.js), so the reading and the lesson never disagree; these add
+// a plain-words opening and the picture. Practice topics (grouped by unit) have their own reading here.
+// The pictures are static, drawn for this app, in ink (currentColor); no user text goes into them.
+
+import { finalReadings } from './readings-final.js';
+const svg = (body, h = 150) => `<svg viewBox="0 0 240 ${h}" width="240" height="${h}" role="img" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">`
+  + `<defs><marker id="rh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" stroke="none"/></marker></defs>${body}</svg>`;
+const arrow = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#rh)"/>`;
+const label = (x, y, t) => `<text x="${x}" y="${y}" fill="currentColor" stroke="none" font-size="13" font-family="inherit">${t}</text>`;
+const ramp = `<path d="M20 130L220 130L20 40Z"/>`;
+
+export const READINGS = {
+  incline: { title: 'Forces on a ramp', paras: [
+    'On a ramp, tilt your axes: one along the slope, one straight into it. Gravity then splits in two. W sin θ pulls the body down the slope; W cos θ presses it into the ramp, and the normal force N pushes back just as hard.',
+    'Add the forces along the slope and Newton’s second law, ΣF = ma, gives the acceleration. Friction, when there is any, points against the motion and is μN.'],
+    picture: svg(`${ramp}<rect x="80" y="52" width="30" height="20" transform="rotate(24.2 95 62)"/>${arrow(95, 64, 95, 120)}${arrow(97, 60, 112, 27)}${arrow(92, 70, 60, 56)}${label(100, 118, 'W')}${label(116, 32, 'N')}${label(48, 52, 'f')}`),
+    caption: 'Three forces: weight straight down, the ramp’s push square to it, friction along it.' },
+  pulley: { title: 'A string over a pulley', paras: [
+    'A string ties two bodies together: they move the same distance and share one acceleration, and (with a light string and pulley) the tension is the same at both ends.',
+    'Draw each body on its own and write ΣF = ma for each, taking + the way the system moves. Two equations, two unknowns: the acceleration and the tension.'],
+    picture: svg(`<path d="M20 70H170V140"/><rect x="60" y="48" width="40" height="22"/><circle cx="178" cy="62" r="8"/><path d="M100 58H178M186 62V100"/><rect x="174" y="100" width="24" height="24"/>${arrow(100, 58, 140, 58)}${arrow(186, 112, 186, 140)}${label(118, 52, 'T')}${label(192, 140, 'mg')}`),
+    caption: 'One string: the same acceleration for both, the same tension at both ends.' },
+  rotation: { title: 'Spinning at a steady rate', paras: [
+    'A spin has its own versions of position, speed and acceleration: the angle θ, the spin rate ω and the angular acceleration α. When α is constant, the same four equations as straight-line motion hold, with θ, ω and α in place of x, v and a.',
+    'A point at radius r moves along its circle at v = rω. Keep angles in radians, and turn rpm or revolutions into radians first.'],
+    picture: svg(`<circle cx="110" cy="75" r="55"/><circle cx="110" cy="75" r="2" fill="currentColor"/><line x1="110" y1="75" x2="149" y2="36"/><path d="M150 75A40 40 0 0 0 138 47" marker-end="url(#rh)"/>${arrow(149, 36, 180, 67)}${label(152, 66, 'θ')}${label(122, 50, 'r')}${label(182, 74, 'v = rω')}`),
+    caption: 'A point on a spinning disc: its speed is v = rω.' },
+  ftime: { title: 'A force that changes with time', paras: [
+    'Most problems have a steady force. When the force grows or shrinks with time, so does the acceleration.'],
+    picture: svg(`<path d="M30 130V20M30 130H220"/><path d="M30 120L200 40"/><path d="M30 120L120 78V130H30Z" fill="currentColor" fill-opacity=".12" stroke="none"/>${label(200, 145, 't')}${label(10, 26, 'F')}${label(60, 122, 'area = Δp')}`),
+    caption: 'A growing force: integrate it over time.' },
+  disc: { title: 'Torque turns a pulley', paras: [
+    'A string wound on a disc pulls at the rim, a distance R from the axle. That pull gives a torque, Στ = Iα, and spins the disc up.'],
+    picture: svg(`<circle cx="100" cy="55" r="40"/><circle cx="100" cy="55" r="3" fill="currentColor"/><path d="M140 55V110"/><rect x="128" y="110" width="24" height="24"/>${arrow(140, 70, 140, 100)}${label(146, 90, 'T')}<path d="M70 25A42 42 0 0 1 128 25" marker-end="url(#rh)"/>${label(95, 12, 'α')}${label(104, 70, 'R')}`),
+    caption: 'The string’s pull at the rim turns the disc.' },
+  work: { title: 'Work done by a force', paras: [
+    'A force does work when it moves a body along: only the part of the force along the motion counts.'],
+    picture: svg(`<path d="M20 120H220"/><rect x="70" y="92" width="44" height="28"/>${arrow(114, 100, 170, 64)}<path d="M150 100A36 36 0 0 0 146 82"/>${label(156, 98, 'φ')}${label(170, 62, 'F')}${arrow(80, 140, 150, 140)}${label(105, 136, 'Δx')}`, 150),
+    caption: 'Only F cos φ, the part along Δx, does work.' },
+  spring: { title: 'Springs: force and energy', paras: [
+    'A stretched spring pulls back with kx and stores ½kx² of energy. Which law you use depends on how the mass gets there.'],
+    picture: svg(`<path d="M60 10H160M110 10V20l12 6-24 8 24 8-24 8 24 8-24 8 12 6V100"/><rect x="95" y="100" width="30" height="24"/>${arrow(80, 20, 80, 92)}${label(64, 60, 'x')}${arrow(130, 112, 130, 140)}${label(136, 140, 'mg')}`),
+    caption: 'At rest, kx = mg. Dropped, it goes twice as far.' },
+  launch: { title: 'Energy lost to friction', paras: [
+    'Energy before, plus the work of other forces, equals energy after. Friction’s work is negative: it takes energy out.'],
+    picture: svg(`${ramp}<path d="M20 130h10l5-8 6 16 6-16 6 16 5-8h10"/><rect x="74" y="114" width="24" height="16"/>${arrow(100, 104, 150, 82)}${label(150, 78, 'v')}${label(120, 126, 'f Δx')}`),
+    caption: 'A spring launch: spring energy becomes height and speed, minus friction’s share.' },
+  impulse: { title: 'Impulse: force over time', paras: [
+    'A short, hard push changes a body’s momentum. The impulse is the push times its time, and it is a vector.'],
+    picture: svg(`<path d="M200 20V140"/><circle cx="150" cy="80" r="14"/>${arrow(70, 60, 130, 60)}${arrow(130, 100, 70, 100)}${label(80, 52, 'before')}${label(80, 118, 'after')}${arrow(196, 80, 168, 80)}${label(176, 72, 'J')}`),
+    caption: 'A bounce: the wall’s impulse points back, against the incoming motion.' },
+  glance: { title: 'Collisions in two dimensions', paras: [
+    'In a hit at an angle, momentum is kept along each direction separately.'],
+    picture: svg(`<circle cx="60" cy="75" r="12"/><circle cx="130" cy="75" r="12"/>${arrow(20, 75, 46, 75)}${arrow(140, 68, 200, 30)}${arrow(140, 82, 200, 120)}<path d="M100 75H220" stroke-dasharray="4 4"/>${label(204, 30, '1')}${label(204, 124, '2')}`),
+    caption: 'After a glancing hit, the sideways parts cancel.' },
+  elastic: { title: 'Elastic collisions', paras: [
+    'In an elastic hit, both momentum and kinetic energy are kept.'],
+    picture: svg(`<path d="M10 120H230"/><rect x="40" y="96" width="34" height="24"/><rect x="140" y="88" width="44" height="32"/>${arrow(74, 108, 120, 108)}${label(84, 100, 'v₁')}${label(150, 80, 'at rest')}`),
+    caption: 'Two carts on a line: momentum and kinetic energy before = after.' },
+  explode: { title: 'Explosions', paras: [
+    'A body at rest that bursts apart has zero momentum before, so the pieces’ momenta add to zero.'],
+    picture: svg(`<circle cx="120" cy="80" r="6" fill="currentColor"/>${arrow(126, 76, 200, 40)}${arrow(116, 76, 40, 30)}${arrow(120, 86, 120, 140)}${label(204, 40, '1')}${label(28, 30, '2')}${label(126, 140, '3')}`),
+    caption: 'Three pieces from rest: Σm·v = 0 along x and along y.' },
+  roll: { title: 'Rolling without slipping', paras: [
+    'A ball that rolls does two things at once: its centre moves along, and it spins about that centre. “Without slipping” means the point touching the ground is still for an instant, so v = Rω and a = Rα. Friction there is static: it turns the ball but does no work.'],
+    picture: svg(`<path d="M10 140H230"/><circle cx="110" cy="80" r="60"/><circle cx="110" cy="80" r="2.5" fill="currentColor"/>${arrow(110, 20, 190, 20)}${arrow(110, 80, 150, 80)}<path d="M80 42A48 48 0 0 1 142 40" stroke-dasharray="3 4" marker-end="url(#rh)"/>${label(194, 25, '2v')}${label(154, 85, 'v')}${label(104, 34, 'ω')}${label(124, 136, 'at rest')}`, 150),
+    caption: 'Rolling: the top moves at 2v, the centre at v, the bottom not at all.' },
+};
+
+// Phase P2, the user's answer: longer, like a textbook. Each reading also sets out its key formulas (what each says) and
+// names the usual mistake. Formulas here are display text only; every number in the app is still computed by expr.js.
+const MORE = {
+  incline: { paras: ['Pick + to be the way the body moves (or would move). A force pointing that way is +, one pointing back is −; the sign comes from the direction, never from the formula.',
+    'If the body rests or slides at constant speed, the acceleration is zero and the forces along the slope cancel. That one fact often gives you μ or a missing force.'],
+    formulas: [['W∥ = mg sin θ', 'the part of the weight along the slope'], ['N = mg cos θ', 'the ramp’s push, when nothing else presses in'], ['f = μN', 'friction while sliding (kinetic)'], ['ΣF = ma', 'along the slope']],
+    mistake: 'Swapping sin and cos. Check with a flat ramp (θ = 0): the pull along it must be zero, so it is sin θ; the push into it must be the whole weight, so it is cos θ.' },
+  pulley: { paras: ['For the block on the table, only the tension pulls it along (and friction holds it back). For the hanging mass, its weight pulls down and the tension pulls up.',
+    'Because they share one acceleration, solve the two equations together. Adding them cancels T and gives a straight away; then either equation gives T.'],
+    formulas: [['T − f = m₁a', 'the block on the table'], ['m₂g − T = m₂a', 'the hanging mass'], ['f = μ m₁g', 'friction on a flat table']],
+    mistake: 'Setting T equal to the hanging weight m₂g. That is only true when nothing accelerates; while the mass falls faster and faster, T is less than m₂g.' },
+  rotation: { paras: ['A full turn is 2π radians, so one revolution per minute is 2π/60 rad/s. Turn every rpm and every revolution into radians before you use an equation.',
+    'Signs work as in a line: pick a turning direction as + and give ω and α their signs from it. A wheel that slows down has α opposite to ω.'],
+    formulas: [['ω = ω₀ + αt', 'spin rate after a time'], ['θ = ω₀t + ½αt²', 'angle turned'], ['ω² = ω₀² + 2αθ', 'no time needed'], ['v = rω, a_t = rα', 'a point at radius r, along its circle'], ['a_c = rω²', 'toward the axis'], ['α = dω/dt', 'when α is not constant'], ['1 rpm = 2π/60 rad/s', 'and 1 rev = 2π rad']],
+    mistake: 'Using rpm or revolutions straight in the equations. They only hold in radians: convert first.' },
+  ftime: { paras: ['Newton’s second law still holds at every instant: a(t) = F(t)/m. Integrate that once for v(t), adding the starting velocity as the constant; integrate v(t) for the distance.',
+    'The area under a force–time graph is the change in momentum, the same idea seen as a picture.'],
+    formulas: [['a(t) = F(t)/m', 'Newton’s second law, moment by moment'], ['v(t) = v₀ + ∫a dt', 'integrate for the velocity'], ['x(t) = x₀ + ∫v dt', 'integrate again for the position']],
+    mistake: 'Using v = v₀ + at or W = FΔx. They need a constant force; here the force changes.' },
+  disc: { paras: ['Draw two pictures: the hanging block (weight down, tension up) and the disc (the tension at its rim). Because the string doesn’t slip, the block’s a and the disc’s α are tied by a = Rα.',
+    'That is three equations: ΣF on the block, Στ on the disc, a = Rα. By energy it is one: the block’s drop pays for its motion and the disc’s spin.'],
+    formulas: [['mg − T = ma', 'the hanging block'], ['TR = Iα', 'torque on the disc'], ['a = Rα', 'the string doesn’t slip'], ['I = ½MR²', 'a uniform solid disc']],
+    mistake: 'Setting the tension equal to mg. If the block accelerates, the string pulls less than its weight.' },
+  work: { paras: ['φ is the angle between the force and the direction of motion, wherever the slope is. A force along the motion does positive work; against it, negative work; square to it (like the normal force), none.',
+    'Power is how fast work is done. At a steady speed v, P = Fv, so a known power and speed give the force.'],
+    formulas: [['W = F Δx cos φ', 'work by a constant force'], ['P = W / t', 'average power'], ['P = F v', 'power at a steady speed']],
+    mistake: 'Taking φ as the ramp angle. φ is between the force and the motion, not between the ramp and the ground.' },
+  spring: { paras: ['Hooke’s law: a spring stretched or squeezed by x pulls back with kx. Lowered gently to rest, the forces balance (kx = mg).',
+    'Dropped from the relaxed length, the mass overshoots: only gravity and the spring do work, so energy is kept, and it stops at twice the resting stretch before it bounces back up.'],
+    formulas: [['F = kx', 'the spring’s pull'], ['U_s = ½kx²', 'energy stored'], ['kx = mg', 'hanging at rest'], ['mgx = ½kx²', 'dropped from relaxed, at the lowest point']],
+    mistake: 'Using energy for a mass lowered slowly by hand. Your hand does negative work, so energy is not kept: use the force balance.' },
+  launch: { paras: ['Write the energy law term by term and decide each one: is there motion at the start? height? a squeezed spring? Most terms are zero in a given problem.',
+    'Friction’s work is −fΔx over the whole distance it slides. A collision in the middle loses energy, so cross it with momentum and pick energy up again afterwards.'],
+    formulas: [['K₀ + U₀ + U_s0 + W_nc = K + U + U_s', 'energy, with other forces’ work'], ['U_s = ½kx²', 'spring'], ['W_f = −f Δx', 'friction'], ['h = Δx sin θ', 'height gained along a ramp']],
+    mistake: 'Using one energy equation straight through a collision. Energy is lost in the hit: use momentum across it.' },
+  impulse: { paras: ['Impulse is a force acting over a time: J = FΔt, or the area under a force–time graph. It equals the change in momentum, after minus before.',
+    'Momentum is a vector. A ball that bounces back changes its velocity from +v to −v, so the change is 2mv, not zero.'],
+    formulas: [['J = F Δt', 'impulse of a steady force'], ['J = Δp = mv − mv₀', 'the change in momentum'], ['J = area under F–t', 'for a changing force']],
+    mistake: 'Forgetting the sign on a bounce. Choose + one way; the velocity after a bounce has the other sign.' },
+  glance: { paras: ['Write momentum twice: along the incoming line, and across it. Across it the total starts at zero, so the two pieces’ sideways parts cancel.',
+    'For a force that changes along the way, the work is the area under the force–position graph, taken stretch by stretch.'],
+    formulas: [['Σm vₓ before = Σm vₓ after', 'along x'], ['Σm v_y before = Σm v_y after', 'along y'], ['W = area under F–x', 'work by a changing force']],
+    mistake: 'Adding speeds instead of their x and y parts. Momentum is a vector: split every velocity into parts first.' },
+  elastic: { paras: ['Momentum is kept in every collision; an elastic one also keeps kinetic energy. Together they give a simpler second equation: the bodies separate as fast as they approached.',
+    'When a slide comes before the hit, energy gives the speed just before it; then the collision equations take over.'],
+    formulas: [['m₁v₁ᵢ + m₂v₂ᵢ = m₁v₁f + m₂v₂f', 'momentum'], ['v₁ᵢ − v₂ᵢ = v₂f − v₁f', 'elastic: separation speed = approach speed']],
+    mistake: 'Dropping the signs: a body that bounces back has a negative final velocity.' },
+  explode: { paras: ['Write each piece’s velocity as parts, u cos φ and u sin φ, then add momenta along x and along y separately; each total is zero.',
+    'The masses differ, so they stay in every term. The last piece’s speed comes from its two parts, and its direction from their ratio.'],
+    formulas: [['Σm uₓ = 0', 'along x'], ['Σm u_y = 0', 'along y'], ['u = √(uₓ² + u_y²)', 'speed from its parts']],
+    mistake: 'Trusting tan⁻¹ alone: it only gives angles from −90° to 90°. Add 180° when the x part is negative.' },
+  roll: { paras: ['A rolling body has kinetic energy two ways: moving (½Mv²) and turning (½I_cm ω²). Starting from rest, the height it loses pays for both.',
+    'For an acceleration, use forces and torques: ΣF along the slope, and Στ = I_cm α about the centre, where only friction has a lever arm.'],
+    formulas: [['K = ½Iω²', 'spinning'], ['K = ½Mv² + ½I_cm ω²', 'rolling: moving and turning'], ['v = Rω', 'rolling without slipping'], ['W_net = ΔK', 'work–energy'], ['v² = 2gh / (1 + c)', 'rolling from rest, I_cm = cMR²'], ['I = I_cm + M d²', 'a pivot off the centre']],
+    mistake: 'Forgetting the turning energy (½I_cm ω²), which gives the sliding answer √(2gh): too fast.' },
+};
+for (const [id, m] of Object.entries(MORE)) Object.assign(READINGS[id], { paras: [...READINGS[id].paras, ...m.paras], formulas: m.formulas, mistake: m.mistake });
+
+// Phase L1: the rotation topics R2–R5 and R8 had no reading yet. These are short first versions in the app's own words;
+// phase L2 replaces them with readings adapted from Schnick's Calculus-Based Physics I (CC BY-SA 3.0, with credit).
+const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="5" fill="currentColor"/>`;
+Object.assign(READINGS, {
+  inertia: { title: 'Moment of inertia', paras: [
+    'Mass tells you how hard a body is to speed up in a line. The moment of inertia I tells you how hard it is to spin up about an axis, and it depends on where the mass sits: each bit counts with the square of its distance from the axis.',
+    'For point masses, add m r² for each. For a standard shape, use its formula about its centre. For an axis that doesn’t pass through the centre, the parallel-axis theorem adds M d². A body made of parts adds the parts’ I about the same axis.'],
+    picture: svg(`<line x1="30" y1="75" x2="210" y2="75"/>${dot(60, 75)}${dot(180, 75)}<line x1="60" y1="30" x2="60" y2="130" stroke-dasharray="4 4"/>${arrow(60, 100, 178, 100)}${label(110, 118, 'r')}${label(52, 24, 'axis')}`),
+    caption: 'Move the axis to one mass: the other mass is twice as far, so it counts four times as much.',
+    formulas: [['I = Σ m r²', 'point masses'], ['I = ∫ r² dm', 'a solid body'], ['I = ½MR²', 'a solid disc or cylinder'], ['I = MR²', 'a hoop or thin-walled tube'], ['I = ½M(R₁² + R₂²)', 'a thick hollow cylinder'], ['I = ⅖MR²', 'a solid sphere'], ['I = ¹⁄₁₂ML², ⅓ML²', 'a rod about its centre, about one end'], ['I = I_cm + M d²', 'parallel axis']],
+    mistake: 'Using the distance instead of its square, or the centre’s I for an axis through the edge (add M d²).' },
+  torque: { title: 'Torque', paras: [
+    'A force turns a body best when it pushes square to the line from the axis, as far from the axis as it can. Torque measures that: the force times its lever arm, the perpendicular distance from the axis to the force’s line.',
+    'A force along the line through the axis, or one at the axis, has no lever arm and does not turn the body at all. In components, torque is the cross product r × F; in a flat problem only its k̂ part is left.'],
+    picture: svg(`<rect x="30" y="60" width="180" height="14"/>${dot(30, 67)}${arrow(200, 120, 200, 76)}${label(206, 110, 'F')}${arrow(30, 95, 198, 95)}${label(110, 112, 'r')}${label(18, 54, 'hinge')}`),
+    caption: 'A push square to the door, at its far edge: the biggest torque.',
+    formulas: [['τ = r F sin θ', 'θ between r and F'], ['τ = r⊥ F', 'lever arm times force'], ['τ_z = x F_y − y F_x', 'the cross product, in a plane']],
+    mistake: 'Taking r as the distance to where the force acts when the force is slanted: only the part of F square to r turns the body.' },
+  statics: { title: 'Statics: nothing turns', paras: [
+    'A body at rest, not turning, has no net force and no net torque. That gives you up to three equations in a flat problem: the forces along x, along y, and the torques about any point you choose.',
+    'Pick the point where the unknown forces you don’t want act, often the hinge: their lever arms are zero, so they drop out of the torque equation. A beam’s own weight acts at its centre.'],
+    picture: svg(`<path d="M20 20V140"/><line x1="20" y1="110" x2="210" y2="110"/><line x1="20" y1="40" x2="210" y2="108"/>${arrow(115, 110, 115, 140)}${label(122, 140, 'mg')}${label(150, 66, 'cable')}${label(26, 128, 'hinge')}`),
+    caption: 'A beam held by a hinge and a cable: torques about the hinge give the tension.',
+    formulas: [['ΣF = 0', 'along x and along y'], ['Στ = 0', 'about any point'], ['τ = r F sin θ', 'each force’s torque']],
+    mistake: 'Putting the beam’s weight at its end, or using the cable length instead of the lever arm.' },
+  spinup: { title: 'Στ = Iα about a fixed axis', paras: [
+    'Newton’s second law for spinning: the net torque on a body about a fixed axis equals its moment of inertia times its angular acceleration. A brake, a motor or friction at an axle each gives a torque.',
+    'Find α from the motion (how fast the spin rate changes), then Στ = Iα gives the torque, and the lever arm gives the force. Torques that turn the other way have the other sign.'],
+    picture: svg(`<circle cx="120" cy="75" r="55"/>${dot(120, 75)}${arrow(175, 75, 175, 125)}${label(182, 115, 'f')}<path d="M150 30A50 50 0 0 1 168 50" marker-end="url(#rh)"/>${label(150, 22, 'ω')}`),
+    caption: 'Friction at the rim slows the disc: its torque is f R.',
+    formulas: [['Στ = Iα', 'about a fixed axis'], ['α = Δω / Δt', 'steady change in spin rate'], ['τ = f R', 'a force at the rim']],
+    mistake: 'Leaving ω in rpm: turn it into rad/s before finding α.' },
+  angmom: { title: 'Angular momentum', paras: [
+    'A spinning body has angular momentum L = Iω. With no outside torque about the axis, L stays the same, even when the body changes shape or something joins it.',
+    'A small body moving in a line also has angular momentum about an axis: m v r⊥, its momentum times the lever arm of its path. When it sticks to a door or jumps onto a turntable, add its m r² to the I after.'],
+    picture: svg(`<rect x="30" y="60" width="180" height="14"/>${dot(30, 67)}${dot(120, 30)}${arrow(120, 36, 120, 56)}${label(126, 34, 'mud')}${label(18, 54, 'hinge')}`),
+    caption: 'Mud hits a door and sticks: the door’s L afterwards equals the mud’s L before.',
+    formulas: [['L = Iω', 'a spinning body'], ['L = m v r⊥', 'a body moving past the axis'], ['L₁ = L₂', 'no outside torque'], ['I₂ = I_body + m r²', 'after it sticks']],
+    mistake: 'Using energy: a sticking collision loses kinetic energy, so only angular momentum is kept.' },
+});
+
+// Phase L2: the rotation topics teach. Each reading is set out as The idea → Why it works → How to use it → Key formulas →
+// The usual traps, adapted from Jeffrey W. Schnick, Calculus-Based Physics I (CC BY-SA 3.0); the adapted text is
+// CC BY-SA 3.0 too, and each page credits the chapters it draws on. The words are the app's own, plain and second person.
+export const CREDIT = 'Adapted from Jeffrey W. Schnick, Calculus-Based Physics I, CC BY-SA 3.0';
+const TAUGHT = {
+  torque: { book: 'chapters 20 and 21',
+    idea: ['Torque is how strongly a force twists a body about an axis. Think of a jar lid or a door: the same push turns it more when you push far from the axis and square to the line from the axis.',
+      'Its size is the force times its lever arm: the perpendicular distance from the axis to the line the force acts along (its line of action).'],
+    why: ['Split the force into a part along the line from the axis and a part square to it. The part along that line pulls straight through the axis and cannot turn anything; only the square part turns the body. That is where sin θ comes from: τ = rF sin θ, with θ the angle between r and F drawn tail to tail.',
+      'Torque is really a vector along the axis, τ = r × F, with r running from the axis to where the force acts. The cross product does the lever-arm geometry for you. In a flat problem only its k̂ part is left: τ_z = x F_y − y F_x.'],
+    how: ['Pick the axis and look along it: the axis is a dot, and forces parallel to it (or acting at it) drop out.',
+      'Choose which way of turning is + (say counterclockwise, as you look). Say it out loud: “clockwise” means nothing without a viewpoint.',
+      'For each force, find its lever arm (the perpendicular from the dot to its line of action), or use r F sin θ, or the components.',
+      'Give each torque its sign from the way it turns the body, then add them.'],
+    traps: ['Using the distance to where the force acts instead of the perpendicular distance to its line of action.',
+      'Calling a force a torque: a force needs its lever arm. Check the units: a torque is N·m, never N·m².',
+      'Counting the force at the axis, or a force parallel to it, as a torque.',
+      'Swapping the order in r × F, which flips the sign, or using your left hand for the right-hand rule.'] },
+  rotation: { book: 'chapters 3 and 19',
+    idea: ['A spinning body has its own versions of position, velocity and acceleration: the angle θ it has turned, its spin rate ω and its angular acceleration α. Every point of a rigid body turns through the same angle in the same time, so the whole body shares one θ, one ω and one α.',
+      'The points do not share their speeds. A point far from the axis travels a bigger circle in the same time, so it moves faster: v = rω.'],
+    why: ['The line from the axis to any point of the body turns with the body, so the angle belongs to the whole body. Each point’s own motion then follows from its radius: its speed along its circle is v = rω, the part of its acceleration along the circle is a_t = rα, and the part pointing in to the axis is a_c = rω² (there whenever it moves in a circle, even at a steady spin).',
+      'With α constant, θ, ω and α are tied together exactly as x, v and a are in a straight line, so the same four equations hold with the letters swapped. When α changes with time, go back to the definitions: ω = dθ/dt and α = dω/dt.'],
+    how: ['Pick which way of turning is + and give ω₀, ω and α their signs from it. A wheel that slows down has α opposite to ω.',
+      'Turn rpm into rad/s (× 2π/60) and revolutions into radians (× 2π) before any equation.',
+      'Constant α: list what you know of θ, ω₀, ω, α and t, and pick the equation that leaves out the one you neither know nor want.',
+      'α not constant (ω given as a function of t): differentiate for α, integrate for θ.'],
+    traps: ['Putting rpm or revolutions straight into the equations: they hold only in radians.',
+      'Thinking points of a rigid body share their speed: they share ω and α, not v or a.',
+      'Forgetting that a point moving in a circle at a steady spin still accelerates, toward the axis.',
+      'Using the constant-α equations when ω(t) is not a straight line in t: differentiate instead.'] },
+  inertia: { book: 'chapters 3 and 22',
+    idea: ['Moment of inertia I is a body’s reluctance to change its spin, the way mass is its reluctance to change its velocity. It depends on the mass and, even more, on how far the mass sits from the axis.',
+      'For point masses, I = Σ m r². For a solid body, add up the tiny bits: I = ∫ r² dm. The same body has a different I about a different axis.'],
+    why: ['A spinning body’s kinetic energy is the sum of ½ m v² over its bits. Each bit moves at v = rω, so the sum is ½ (Σ m r²) ω². The bracket is I: kinetic energy becomes ½ I ω², with I in place of m and ω in place of v. Because r is squared, mass twice as far out counts four times as much.',
+      'The parallel-axis theorem saves the integral when the axis is moved: I = I_cm + M d², where I_cm is about a parallel axis through the centre of mass and d is how far the axes are apart. The centre-of-mass axis always gives the smallest I.'],
+    how: ['Find the axis first. Every r is measured from it.',
+      'Point masses: add m r² for each. A standard shape about its centre: use its formula.',
+      'An axis that misses the centre (an end, an edge, a tangent): start from the shape’s I_cm and add M d².',
+      'A body made of parts (a pulley from a cylinder and rods, a door with mud on it): add the parts’ I, all about the same axis.'],
+    traps: ['Using the distance instead of its square.',
+      'Using the centre’s I for an axis somewhere else: add M d², and check the result is bigger than I_cm.',
+      'Mixing a diameter for a radius, or a solid cylinder’s ½MR² for a hollow one’s.',
+      'Adding parts’ moments of inertia about different axes.'] },
+  statics: { book: 'chapter 23',
+    idea: ['A body that stays at rest has no acceleration and no angular acceleration. So the forces on it add to zero, and the torques on it add to zero, about any point you choose.',
+      'In a flat problem that gives up to three equations: the forces along x, the forces along y, and the torques about one point.'],
+    why: ['ΣF = ma and Στ = Iα still hold; here a and α are zero. Because the torque sum is zero about every point, you are free to pick the point. Pick it where an unknown force acts (usually the hinge or pin): that force has no lever arm there, so it drops out, and the equation holds only the unknown you want.',
+      'A uniform beam’s weight acts at its centre, so its lever arm is half the beam’s reach. A hinge can push in any direction; its force is two unknowns, x and y.'],
+    how: ['Draw the beam alone with every force where it acts: its weight at the centre, any loads, the cable, the hinge (two parts).',
+      'Take torques about the hinge: Στ = 0 gives the cable or support you are after.',
+      'For each force, the lever arm is the perpendicular distance to its line of action, or use r F sin θ with the angle between the beam and the force.',
+      'Then ΣF_x = 0 and ΣF_y = 0 give the hinge’s parts, if you need them.'],
+    traps: ['Putting the beam’s weight at its end instead of its centre.',
+      'Using the cable’s length, or the beam’s length, where the lever arm belongs.',
+      'Taking sin where cos belongs: check what happens at 90°, where the arm should be the whole distance.',
+      'Assuming a support can only push up: a post can pull down when the weight is beyond the other post.'] },
+  spinup: { book: 'chapter 20',
+    idea: ['Newton’s second law has a turning form: about a fixed axis, the net torque on a body equals its moment of inertia times its angular acceleration, Στ = Iα. A motor, a brake, a rope round a rim or friction at an axle each gives a torque.',
+      'The bigger I, the more torque the same spin-up needs, just as more mass needs more force.'],
+    why: ['Each bit of the body is pushed round its circle by the torque; adding F = ma for every bit, each times its radius, gives Στ = (Σ m r²) α = Iα. Forces through the axis, and forces parallel to it, add nothing.',
+      'Often the motion gives α (a spin-up or a stop in a known time), and Στ = Iα then gives the torque, and the lever arm gives the force.'],
+    how: ['Choose + as the way the body speeds up (or would turn).',
+      'Find α from the motion: α = (ω − ω₀)/t for a steady change, with ω in rad/s.',
+      'Write Στ = Iα: each torque with its sign; friction at an axle or rim turns against the motion.',
+      'Solve for what is asked: the torque, then a force from its lever arm (τ = F R at a rim, τ = f r at an axle).'],
+    traps: ['Leaving ω in rpm or rev/s.',
+      'Forgetting a friction torque, or giving it the same sign as the drive.',
+      'Using the rim radius for a friction force that acts at the axle.',
+      'Using the wrong I: a diameter as a radius, or one rotor blade instead of three.'] },
+  disc: { book: 'chapter 20',
+    idea: ['A string wound on a heavy pulley ties two motions together: the hanging block falls and the pulley turns. Each obeys its own law, and the string links them.',
+      'So a pulley with mass needs three equations: ΣF = ma for the block, Στ = Iα for the pulley, and a = Rα for the string that doesn’t slip.'],
+    why: ['The string pulls the block up and the pulley’s rim round with the same tension T. While the block speeds up, T is less than its weight: mg − T = ma. The tension at the rim gives the pulley its torque, TR = Iα. Because the string moves with the rim, a = Rα. Three equations, three unknowns: a, α and T.',
+      'A light pulley (I = 0) gives T = mg − ma with a = g; a heavy one takes some of the drop’s energy into its spin, so the block falls more slowly.'],
+    how: ['Draw two pictures: the block (weight down, tension up) and the pulley (tension at the rim).',
+      'Take + as the way things move: down for the block, the matching turn for the pulley.',
+      'Write ΣF = ma, Στ = Iα and a = Rα, then solve them together for a, then T.',
+      'For speeds and heights instead, use energy: the block’s lost height pays for ½ m v² + ½ I ω².'],
+    traps: ['Setting the tension equal to the block’s weight: true only when nothing accelerates.',
+      'Forgetting a = Rα, or using a diameter for R.',
+      'Using a solid pulley’s ½MR² for a hollow one, or for one built of parts.'] },
+  roll: { book: 'chapters 3, 24 and 25',
+    idea: ['A spinning body has kinetic energy even when it stays in place: K = ½ I ω². A rolling body has both kinds: its centre moves and it spins, so K = ½ M v² + ½ I_cm ω².',
+      'Work and energy still work: the net work on a body is its change in kinetic energy, and with only gravity doing work, the height it loses turns into both kinds of kinetic energy.'],
+    why: ['Rolling without slipping means one turn moves the body one circumference along, so v = Rω and the two kinds of energy are tied. Write I_cm = c M R² (c = ½ for a disc, 1 for a hoop, ⅖ for a solid sphere); then K = ½ (1 + c) M v². The mass cancels against M g h, so v² = 2gh/(1 + c).',
+      'That is why a solid sphere beats a disc and a disc beats a hoop down the same ramp: the smaller c, the less of the energy is locked up in spin. A body pivoted off its centre swings with the parallel-axis I instead.'],
+    how: ['Pick the two moments (start and end) and list each kind of energy at each.',
+      'Write the turning energy with the right I: about the centre for rolling, about the pivot (parallel axis) for a swing.',
+      'Link ω and v with v = Rω when it rolls without slipping.',
+      'Solve in symbols, then put in the numbers; for a distance along a ramp, h = d sin θ.'],
+    traps: ['Leaving out ½ I ω², which gives the sliding answer √(2gh): too fast.',
+      'Using v = Rω for a body that slips, or for a pivoted swing (use ω alone there).',
+      'Taking the centre’s I for a pivot at the edge: add M d².',
+      'Measuring the height drop to the wrong point: it is the centre of mass that rises or falls.'] },
+  angmom: { book: 'chapter 5',
+    idea: ['Angular momentum is the turning version of momentum. A spinning body has L = Iω. A small body moving past an axis has L = m v r⊥ about it, its momentum times the lever arm of its path.',
+      'When nothing outside gives a torque about the axis, the total L stays the same, however the parts change: a skater pulls their arms in, mud sticks to a door, a runner jumps onto a merry-go-round.'],
+    why: ['Στ = dL/dt: torque is what changes angular momentum, as force changes momentum. During a quick hit or a change of shape, the forces between the parts are internal and their torques cancel in pairs, so L before = L after.',
+      'Energy is usually not kept in these events. Mud that sticks, or a runner who lands, loses kinetic energy to the bump. A skater pulling in gains it, from their own muscles. So use L, not energy.'],
+    how: ['Pick the axis and the + way of turning; give each L its sign from it.',
+      'Before: add the L of each part (I ω for spinning ones, m v r⊥ for one moving past).',
+      'After: add the new I of everything turning together (the body plus m r² for what stuck on), times the shared ω.',
+      'Set L before = L after and solve. Convert rpm to rad/s first.'],
+    traps: ['Using energy conservation across a sticking collision.',
+      'Forgetting the m r² of the mud or the runner in the I after.',
+      'Using the distance to the body instead of the lever arm of its path (r⊥).',
+      'Giving two bodies spinning opposite ways the same sign.'] },
+};
+for (const [id, t] of Object.entries(TAUGHT)) Object.assign(READINGS[id], t);
+
+// phase F2: the final's new topics (fluids, heat, gases) and projectiles, from js/readings-final.js
+Object.assign(READINGS, finalReadings({ svg, arrow, label }));

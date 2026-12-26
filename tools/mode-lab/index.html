@@ -1,0 +1,77 @@
+<meta charset="utf-8">
+<title>Mode Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Mode Lab palette: blueprint indigo, amber pole marks, chalkboard screen. */
+:root {
+  --bg: #f4f5f9;
+  --surface: #ffffff;
+  --ink: #181c2c;
+  --muted: #5b6275;
+  --line: #dfe2ec;
+  --accent: #2f45a8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e5e9f8;
+  --stim: #c46a12;
+  --stim-ink: #ffffff;
+  --screen: #141a2e;
+  --screen-ink: #eef1fa;
+  --good: #2b7a4b;
+  --good-soft: #e3f3e9;
+  --bad: #b2463a;
+  --bad-soft: #f8e6e3;
+  --f-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --f-body: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --f-read: "Literata", Georgia, "Times New Roman", serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f121c; --surface: #161a28; --ink: #e7eaf4; --muted: #9aa1b6; --line: #272d40;
+    --accent: #8ea0f0; --accent-ink: #0c1020; --accent-soft: #1d2440; --stim: #f2a64e; --stim-ink: #1d1105;
+    --screen: #080a12; --screen-ink: #eef1fa;
+    --good: #72c595; --good-soft: #15291d; --bad: #e57f71; --bad-soft: #321a17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f121c; --surface: #161a28; --ink: #e7eaf4; --muted: #9aa1b6; --line: #272d40;
+  --accent: #8ea0f0; --accent-ink: #0c1020; --accent-soft: #1d2440; --stim: #f2a64e; --stim-ink: #1d1105;
+  --screen: #080a12; --screen-ink: #eef1fa;
+  --good: #72c595; --good-soft: #15291d; --bad: #e57f71; --bad-soft: #321a17;
+  color-scheme: dark;
+}
+/* The mark: a pole, the x every s-plane is drawn with. */
+.mark::before, .mark::after { content: ""; position: absolute; background: var(--stim); left: 50%; top: 50%; width: 16px; height: 3px; border-radius: 2px; }
+.mark::before { transform: translate(-50%, -50%) rotate(45deg); }
+.mark::after { transform: translate(-50%, -50%) rotate(-45deg); }
+sup, sub { font-size: 0.72em; line-height: 0; }
+.mono, .eqline { font-family: var(--f-mono); font-size: 15px; overflow-wrap: anywhere; }
+.eqline { font-size: 17px; }
+.note { font-size: 15px; background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; line-height: 1.55; }
+/* Labs */
+.lab-controls { display: flex; flex-direction: column; gap: 14px; }
+.sl { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.sl b { font-family: var(--f-mono); font-weight: 500; color: var(--stim); }
+.sl input[type="range"] { width: 100%; max-width: 440px; accent-color: var(--accent); }
+.sl input:disabled { opacity: 0.4; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.lenses { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+@media (min-width: 640px) { .lenses { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lenses > div { display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: var(--r); padding: 10px 12px; background: var(--surface); }
+.lenses b { font-family: var(--f-mono); font-weight: 500; font-size: 15px; overflow-wrap: anywhere; }
+.labgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 760px) { .labgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.labgrid p { margin: 0 0 4px; }
+.chart { margin: 0; }
+.chart svg { width: 100%; height: auto; display: block; font-family: var(--f-body); }
+.tabs { flex-wrap: wrap; }
+</style>
+<link rel="stylesheet" href="core.css">
+<main id="main"></main>
+<script src="content.js"></script>
+<script src="tools.js"></script>
+<script src="core.js"></script>

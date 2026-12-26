@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Records</title>
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#fafaf8, #16171a); --ink: light-dark(#1d1d1f, #ececee); --muted: light-dark(#6b6b70, #a0a0a8);
+          --card: light-dark(#fff, #202227); --line: light-dark(#e3e3e6, #34343a); --accent: light-dark(#2f6f4f, #7fc4a0); --warn: light-dark(#a4462b, #e08a6e); }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px 16px 96px; }
+  h1 { font-size: 28px; line-height: 1.1; margin: 4px 0 8px; } h2 { font-size: 18px; margin: 22px 0 8px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  input, textarea, select { width: 100%; font: inherit; font-size: 16px; padding: 10px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); }
+  textarea { min-height: 90px; }
+  label { display: block; margin: 10px 0 4px; font-size: 14px; color: var(--muted); }
+  button { font: inherit; min-height: 44px; padding: 8px 14px; margin: 8px 8px 0 0; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+  button.main { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+  .doclink { display: inline-flex; align-items: center; min-height: 44px; margin-right: 12px; color: var(--ink); }
+  .code { font: 600 20px/1.4 ui-monospace, Menlo, monospace; letter-spacing: 1px; overflow-wrap: anywhere; }
+  .err { color: var(--warn); font-size: 14px; min-height: 1.2em; }
+  .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+  .rec { display: block; width: 100%; text-align: left; margin: 8px 0 0; }
+  .rec small { display: block; color: var(--muted); }
+  /* task rows */
+  .pt { background: var(--card); border: 2px solid var(--line); border-radius: 12px; margin: 8px 0; box-shadow: 0 2px 0 var(--line); }
+  .pt.now { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+  .pt button { margin: 0; }
+  .pr { display: flex; align-items: center; gap: 6px; padding: 6px 8px; }
+  .pr .ptick { flex: none; width: 44px; height: 44px; display: grid; place-items: center; margin: 0; }
+  .pr .ptick input { width: 26px; height: 26px; min-height: 0; margin: 0; accent-color: var(--accent); }
+  .pr .pname { flex: 1; border: 0; background: none; text-align: left; padding: 6px 2px; overflow-wrap: anywhere; line-height: 1.35; }
+  .pr .pname small { display: block; color: var(--muted); font-size: 14px; }
+  .pr .pname small.soon { color: var(--warn); }
+  .pr > button:not(.pname) { flex: none; padding: 8px 9px; }
+  .pt.done .pname span { text-decoration: line-through; opacity: .6; }
+  .popen { border-top: 2px dashed var(--line); padding: 10px 12px 12px; }
+  .popen label:first-child { margin-top: 0; }
+  .pbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .pdays { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .pdays button { padding: 6px 2px; line-height: 1.15; } .pdays small { display: block; font-size: 14px; color: var(--muted); }
+  .pdays button.on { border-color: var(--ink); background: var(--bg); }
+  .pempty { border: 2px dashed var(--line); border-radius: 12px; padding: 16px 14px; text-align: center; color: var(--muted); }
+  .psub { font-size: 15px; font-weight: 500; color: var(--muted); margin: 14px 0 4px; }
+  .padd { display: flex; gap: 8px; } .padd button { flex: none; margin: 0; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+  .a-study { --c: light-dark(#2F78B7, #7FB8E8); } .a-home { --c: light-dark(#C9692E, #FFB89A); } .a-health { --c: light-dark(#C2397A, #F59AC0); } .a-work { --c: light-dark(#8C6A00, #F2C94C); }
+  .areas button { display: flex; align-items: center; gap: 6px; padding: 8px 10px; } .areas .main .dot { box-shadow: 0 0 0 2px var(--card); }
+  .calcard { padding: 10px; } .calnav, .calfoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; } .calnav button, .calfoot button { margin: 0; flex: none; }
+  .calfoot { margin-top: 6px; } .calfoot span { font-size: 14px; }
+  .calgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 8px; text-align: center; } .calgrid > small { color: var(--muted); }
+  .cd { position: relative; margin: 0; padding: 3px 0; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1.1; border-color: transparent; background: none; }
+  .cd.out { color: var(--muted); opacity: .7; } .cd.today { border-color: var(--line); font-weight: 700; } .cd.on { border-color: var(--ink); background: var(--bg); }
+  .cd .dots { display: flex; gap: 2px; height: 8px; } .cd .dots .dot { width: 7px; height: 7px; }
+  .cd em { position: absolute; top: 1px; right: 1px; min-width: 16px; padding: 0 3px; border-radius: 8px; background: var(--ink); color: var(--card); font-size: 12px; font-style: normal; line-height: 16px; }
+  .wdays { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .wdays button { margin: 0; padding: 8px 0; min-height: 44px; }
+  .uses { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 3px 0; } .uses small { flex: none; }
+  .evr { display: flex; gap: 10px; align-items: baseline; padding: 4px 0; } .evr small { display: block; color: var(--muted); } .evr.past { opacity: .6; }
+  .pt-fold > summary::before { content: "\25B8"; margin-right: 8px; } .pt-fold[open] > summary::before { content: "\25BE"; }
+  .pt-fold > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--muted); }
+  #undo { position: fixed; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 648px; margin: auto; background: var(--ink); color: var(--bg); border-radius: 12px;
+    padding: 8px 8px 8px 14px; display: flex; gap: 8px; align-items: center; justify-content: space-between; z-index: 5; }
+  #undo[hidden] { display: none; } #undo button { margin: 0; background: none; color: inherit; border-color: currentColor; }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; } .chips button { flex: none; margin: 0; }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<main id="main"><p class="muted">Loading&hellip;</p></main>
+<div id="undo" role="status" hidden><span></span><button type="button">Undo</button></div>
+<script src="store.js"></script>
+<script src="google.js"></script>
+<script src="import.js"></script>
+<script src="assign.js"></script>
+<script src="plan.js"></script>
+<script src="places.js"></script>
+<script src="bridge.js"></script>
+<script>
+{
+  // Records (Town hall): open the store (no passphrase since 2026-12-13), search it, see what's resurfacing, add and edit records.
+  // Text from records is set with textContent, never as HTML.
+  const S = LTStore.createPlainStore(), main = document.getElementById("main");
+  const el = (tag, props, ...kids) => { const e = document.createElement(tag); Object.assign(e, props || {}); kids.forEach(k => e.append(k)); return e; };
+  const KINDS = ["note", "todo", "lift", "habit", "journal", "grocery", "car", "work", "waiting", "assignment"];
+  // Extra fields some kinds need, shown in the editor: [field, label, input type]
+  const FIELDS = {
+    lift: [["weight", "Weight (lb)", "number"], ["reps", "Reps", "number"]]
+  };
+  // Buildings are lenses over the one store: each shows only some kinds. Records (the Town hall) shows all.
+  const LENSES = {
+    all:    { title: "Records", kinds: null, blurb: "Everything, from every building." },
+    home:   { title: "Chores", kinds: ["todo", "grocery", "car", "note"], blurb: "Chores, groceries and the car." },
+    health: { title: "Health", kinds: ["lift", "habit"], blurb: "Lifts and habits." },
+    // The planner: the same screen in every building, opened on that building's area ("" = everything)
+    "p-study":  { area: "study" }, "p-home": { area: "home" }, "p-health": { area: "health" }, "p-work": { area: "work" }, "p-all": { area: "" },
+    settings: { title: "Settings", kinds: null, blurb: "" }
+  };
+  const isPlanner = () => "area" in LENSES[lens];                   // every building's Plan
+  const showsPlan = () => isPlanner() || lens === "home";
+  let filter = { kind: "", text: "" }, lens = "all";
+  let cal = null;   // calendar events, this month and next (memory only)
+  addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data) return;
+    const d = e.data;
+    if (typeof d.search === "string") { searchRecords(d.search).then(r => e.source.postMessage(r, location.origin)); return; }   // C1: the app's one search
+    if (d.openRecord) { const id = d.openRecord; setTimeout(async () => { if (!S.unlocked) return; const r = (await S.all()).find(x => x.id === id); if (!r || r.kind === "setting") return; if (LTPlan.isTask(r)) showTask(r); else if (!r.tid && !r.aid) edit(r); }, 250); }
+    if (d.openDocs) { setTimeout(async () => { foldOpen.docs = true; await list(); const box = document.getElementById("docsbox"); if (box) box.scrollIntoView({ block: "start" }); }, 250); return; }   // from the search
+    if (d.calendar && Array.isArray(d.calendar.evs)) { if (cal && cal.at && cal.at === d.calendar.at) return; cal = d.calendar; if (showsPlan() && !busy()) list(); return; }
+    if (!LENSES[d.lens]) return;
+    const changed = d.lens !== lens;
+    lens = d.lens;
+    if (isPlanner()) { area = LENSES[lens].area; day = planToday(); weekStart = ""; monthShift = 0; }   // each building opens on its own area, on today
+    if (changed) { jOpen = jDays = null; filter = { kind: "", text: "" }; if (showsPlan()) parent.postMessage({ needCalendar: true }, location.origin); start(); scrollTo(0, 0); }
+    else if (isPlanner() && !busy()) list();
+  });
+  const HIDDEN = ["bill", "billpay", "pay", "balance", "budget"];   // finance records already in the store stay there, untouched, and are not shown
+  const inLens = (r) => { if (r.kind === "setting" || HIDDEN.includes(r.kind)) return false; const k = LENSES[lens].kinds; return !k || k.includes(r.kind); };
+  function start() { list(); }
+
+  async function list() {
+    editing = false;
+    if (lens === "settings") return settingsScreen();
+    if (lens === "health") return healthScreen();
+    if (isPlanner()) return planScreen();
+    if (lens === "home") return homeScreen();
+    filter.text = "";   // C1 step 6: searching is the one search in the top bar (and each sheet's header)
+    const chips = el("div", { className: "chips" });
+    ["", ...KINDS].forEach(k => { const b = el("button", { textContent: k ? (KIND_NAME[k] || k) : "All" }); if (filter.kind === k) b.className = "main"; b.onclick = () => { filter.kind = k; list(); }; chips.append(b); });
+    const add = el("button", { className: "main", textContent: "+ New record" }); add.onclick = () => edit({ kind: filter.kind || "note" });
+    const t = planToday(), all = (await S.all({ kind: filter.kind })).filter(inLens);
+    const back = all.filter(r => !r.done && !LTPlan.isTask(r) && r.next && r.next <= today());
+    const rest = all.filter(r => !r.done && !back.includes(r)).slice(0, 50), done = LTPlan.finished(all, t);
+    const any = r => LTPlan.isTask(r) ? planRow(r, t, LTPlan.dayFor(r, t) === t) : r.isNote ? stickyRow(r) : r.aid ? examRow(r) : row(r);
+    const body = el("div");
+    if (back.length) body.append(el("h2", { textContent: "Back today" }), ...back.map(dueRow));   // an empty section isn't shown
+    body.append(el("h2", { textContent: "Recent" }), ...(rest.length ? rest.map(any) : [el("p", { className: "muted", textContent: "Nothing here yet. Add one with + New record." })]));
+    const doneNow = all.filter(r => LTPlan.isTask(r) && r.done && r.finished === t).concat(done);
+    if (doneNow.length) body.append(finishedFold(doneNow, t));
+    paint(chips, add, body);
+    quietSync();
+  }
+  // Put a new screen on the page, keeping your place when you use a keyboard or VoiceOver
+  function paint(...nodes) {
+    const had = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : "";
+    main.replaceChildren(...nodes);
+    const again = had && [...main.querySelectorAll("[data-k]")].find(x => x.dataset.k === had);
+    if (again) again.focus({ preventScroll: true });
+  }
+  // Home > Chores: chores that repeat, your bag, groceries and the car. (Notes and other home tasks are in Home > Plan.)
+  async function homeScreen() {
+    const all = await S.all(), t = planToday(), chores = all.filter(r => LTPlan.isChore(r) && !r.done), p = LTPlan.split(chores, t);
+    const others = all.filter(r => ["grocery", "car"].includes(r.kind) && !r.done);
+    const back = others.filter(r => r.next && r.next <= today()), rest = others.filter(r => !back.includes(r)).slice(0, 50);
+    const add = el("button", { textContent: "+ Grocery or car" }); add.onclick = () => edit({ kind: "grocery" });
+    paint(...p.today.map(r => planRow(r, t, true)), ...p.hasDay.concat(p.any, p.later).map(r => planRow(r, t, false)), await choreCard(all), bagCard(),
+      el("h2", { textContent: "Groceries and car" }), ...back.map(dueRow), ...rest.map(row), add);
+    pullEvents(); quietSync();
+  }
+  // ---------- the areas ----------
+  const AREA = { note: "home", todo: "home", grocery: "home", car: "home", journal: "home", waiting: "home", assignment: "study", lift: "health", habit: "health", work: "work" };
+  const AREAS = [["", "All"], ["study", "School"], ["home", "Home"], ["health", "Gym"], ["work", "Restaurant"]];   // C1 step 7: place names
+  const areaOfEvent = t => /exam|final|midterm|quiz|lecture|class|chem|physics|diff|calc|study|seminar|\blab\b|homework/i.test(t) ? "study" : /^(work|shift)\b/i.test(t) ? "work" : /\bgym\b|workout|run\b/i.test(t) ? "health" : "home";
+  // What to pack, from today's events (moved here from the Town's Bag)
+  const PACK = [[/organic|o-?chem/i, ["O-Chem notebook + worksheets"]], [/diff|linear/i, ["Diff Eq notebook", "Calculator"]], [/seminar/i, ["Seminar notes"]],
+    [/^study/i, ["Laptop + charger"]], [/exam|midterm|final|quiz/i, ["Pencils + eraser", "Calculator", "Student ID", "Water bottle"]], [/meeting/i, ["Laptop + charger"]],
+    [/research|write-?up|\blab\b/i, ["Lab notebook", "Laptop + charger"]], [/\bgym\b|workout/i, ["Gym clothes", "Water bottle", "Headphones"]],
+    [/^(work|shift)\b/i, ["Work uniform", "Non-slip shoes", "Phone charger"]], [/grocer/i, ["Reusable bags"]]];
+  // ---------- Home: your bag and chores that repeat (the Town's old Bag, plus simple chore reminders) ----------
+  const BAG_KEY = "lt-bag";   // { always: [names], checked: { "yyyy-mm-dd": [names] } }, the same shape the Town's Bag used
+  let bagDay = new Date().getHours() >= 19 ? 1 : 0;   // after 7 pm the bag is for tomorrow
+  function bagLoad() { let b = {}; try { b = JSON.parse(localStorage.getItem(BAG_KEY) || "{}") || {}; } catch (e) {} return Object.assign({ always: ["Keys", "Wallet", "Phone"], checked: {} }, b); }
+  function bagSave(b) { const keep = {}; Object.keys(b.checked).sort().slice(-3).forEach(k => { keep[k] = b.checked[k]; }); b.checked = keep; try { localStorage.setItem(BAG_KEY, JSON.stringify(b)); } catch (e) {} }
+  function bagCard() {
+    const b = bagLoad(), ds = addDays(today(), bagDay), now = new Date(), ck = b.checked[ds] || [];
+    const evs = cal ? cal.evs.filter(e => !e.allDay && dayOf(e) === ds && new Date(e.end) > now).sort((a, b2) => a.start.localeCompare(b2.start)) : [];
+    const items = new Map();   // name -> what it is for
+    evs.forEach(e => PACK.forEach(([re, list]) => { if (re.test(e.title)) list.forEach(n => { const w = items.get(n) || []; const tag = e.title.replace(/^Study:\s*/, "Study ").replace(/:.*$/, ""); if (!w.includes(tag)) w.push(tag); items.set(n, w); }); }));
+    const all = [...items.keys(), ...b.always.filter(n => !items.has(n))], left = all.filter(n => !ck.includes(n)).length;
+    const toggle = (n, on) => { const set = new Set(b.checked[ds] || []); if (on) set.add(n); else set.delete(n); b.checked[ds] = [...set]; bagSave(b); list(); };
+    const day = el("div", { className: "row" }); [["Today", 0], ["Tomorrow", 1]].forEach(([l, v]) => { const x = el("button", { textContent: l, className: bagDay === v ? "main" : "" }); x.onclick = () => { bagDay = v; list(); }; day.append(x); });
+    const card = el("div", { className: "card" }, el("h2", { textContent: "Your bag \u00b7 " + (all.length - left) + " of " + all.length + " packed", style: "margin:0 0 6px" }), day,
+      el("small", { className: "muted", style: "display:block;margin:6px 0", textContent: !cal ? calNote || "Connect once in Town Hall \u203a Settings to pack from your calendar." : evs.length ? evs.map(e => e.title.replace(/^Study:\s*/, "Study ") + " " + hm(e.start)).join(" \u00b7 ") : "Nothing on the calendar " + (bagDay ? "tomorrow." : "for the rest of today.") }));
+    items.forEach((w, n) => card.append(itemRow({ title: n, sub: ["for " + w.join(", ")], done: ck.includes(n), onTick: c => toggle(n, c) })));
+    b.always.forEach(n => { const row = itemRow({ title: n, sub: ["every day"], done: ck.includes(n), onTick: c => toggle(n, c) }); const x = el("button", { textContent: "\u2715", style: "margin:0;flex:none" }); x.setAttribute("aria-label", "Remove " + n); x.onclick = () => { b.always = b.always.filter(a => a !== n); bagSave(b); list(); }; row.append(x); card.append(row); });
+    const inp = el("input", { placeholder: "Always carry\u2026 (e.g. ID card)", ariaLabel: "Add an every-day item" }), add = el("button", { textContent: "Add" });
+    const go = () => { const v = inp.value.trim(); if (!v || b.always.includes(v)) return; b.always.push(v); bagSave(b); list(); };
+    add.onclick = go; inp.onkeydown = e => { if (e.key === "Enter") go(); };
+    card.append(el("div", { className: "row" }, inp, add));
+    return card;
+  }
+  const CHORE_EVERY = [[1, "Every day"], [2, "Every 2 days"], [3, "Every 3 days"], [7, "Every week"], [14, "Every 2 weeks"], [30, "Every month"]];
+  const CHORE_STARTERS = [["Dishes", 1], ["Take out the trash", 3], ["Laundry", 7], ["Vacuum", 7], ["Clean the bathroom", 7], ["Change the sheets", 14]];
+  async function choreCard(all) {   // sets up chores; the chores themselves are in the task list above
+    const t = today(), recs = all.filter(r => LTPlan.isChore(r) && !r.done);
+    const card = el("div", { className: "card" }, el("h2", { textContent: "Add a chore that repeats", style: "margin:0 0 6px" }));
+    if (!recs.length) {
+      card.append(el("p", { className: "muted", textContent: "Each chore comes back on your list by itself when it is due." }));
+      const st = el("button", { className: "main", textContent: "Add the usual chores" });
+      st.onclick = async () => { for (const [n, d] of CHORE_STARTERS) await S.put({ kind: "todo", title: n, topic: "Chores", every: d, next: t }); list(); };
+      card.append(st);
+    }
+    const name = el("input", { placeholder: "A chore, e.g. Water the plants", ariaLabel: "New repeating chore" }), pick = el("select", { ariaLabel: "How often" });
+    CHORE_EVERY.forEach(([d, l]) => { const o = el("option", { value: d, textContent: l }); if (d === 7) o.selected = true; pick.append(o); });
+    const add = el("button", { textContent: "Add" });
+    const go = async () => { const v = name.value.trim(); if (!v) return; await S.put({ kind: "todo", title: v, topic: "Chores", every: Number(pick.value), next: t }); list(); };
+    add.onclick = go; name.onkeydown = e => { if (e.key === "Enter") go(); };
+    card.append(el("div", { className: "row" }, name, pick, add));
+    return card;
+  }
+  let area = "";   // area: whose tasks and events are showing; "" = everything
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const addDays = (t, n) => { const d = new Date(t + "T12:00"); d.setDate(d.getDate() + n); return ymd(d); };
+  const hm = iso => new Date(iso).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const dayOf = e => e.allDay ? e.start.slice(0, 10) : ymd(new Date(e.start));
+  function packCard() {
+    if (!cal) return null;
+    const now = new Date(), t = today();
+    const evs = cal.evs.filter(e => !e.allDay && dayOf(e) === t && new Date(e.end) > now).sort((a, b) => a.start.localeCompare(b.start));
+    for (const e of evs) {
+      const items = []; PACK.forEach(([re, list]) => { if (re.test(e.title)) list.forEach(n => { if (!items.includes(n)) items.push(n); }); });
+      if (items.length) return el("div", { className: "card", style: "border-style:dashed" }, el("div", { className: "muted", textContent: "Before you leave · " + e.title + " at " + hm(e.start) }), el("div", { textContent: items.join(", ") }));
+    }
+    return null;
+  }
+  const shown = a => !area || a === area;
+  // ---------- the Today list ----------
+  // Pick a few things for today; everything else waits below. The rules are in plan.js.
+  // Every change goes through change(), which reads the newest copy first and remembers the old one for Undo.
+  let jOpen = null, jDays = null;       // the task whose editor, or whose row of days, is open
+  let undoStep = null, undoTimer = 0;
+  const undoBar = document.getElementById("undo");
+  const plural = (n, one, many) => n + " " + (n === 1 ? one : many);
+  function say(words, step) {
+    undoStep = step || null;
+    undoBar.firstChild.textContent = words; undoBar.lastChild.hidden = !step; undoBar.hidden = false;
+    clearTimeout(undoTimer); undoTimer = setTimeout(() => { undoBar.hidden = true; }, 7000);
+  }
+  undoBar.lastChild.onclick = async () => { const step = undoStep; undoStep = null; undoBar.hidden = true; if (step) { await step(); list(); bgSync(); } };
+  async function change(r, words, make) {
+    const before = (await S.get(r.id)) || r, after = make(before);
+    await S.put(after);
+    jOpen = jDays = null;
+    say(words, async () => { const now = (await S.get(r.id)) || after; await S.put(LTPlan.undo(before, now, Date.now())); });
+    list(); if (after.sync) bgSync();
+  }
+  const planToday = () => LTPlan.planDay(new Date());
+  const longDay = d => new Date(d + "T12:00").toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+  function moveTo(r, day) {
+    const t = planToday();
+    const words = !day ? "No day set. It's still on your list." : day === t ? "Added to today." : "Planned for " + longDay(day) + ".";
+    return change(r, words, x => LTPlan.setDay(x, day));
+  }
+  function tickTask(r, checked) {
+    const t = planToday();
+    if (!checked) return change(r, "Back on your list.", x => LTPlan.untick(x, Date.now()));
+    const words = LTPlan.steps(r).length > 1 ? "Done. The next step is on your list." : LTPlan.isChore(r) ? "Done. It comes back by itself." : "Done.";
+    return change(r, words, x => LTPlan.tick(x, t, Date.now()));
+  }
+  // Notes, waiting items and records that came back: a tick finishes them, with the same Undo
+  const finish = r => change(r, "Done.", x => Object.assign({}, x, { done: true, next: null, finished: planToday() }));
+  function taskSub(r, t) {   // the small line under a task's name
+    const parts = [], day = LTPlan.dayFor(r, t);
+    if (LTPlan.steps(r).length) parts.push((r.title || "(untitled)") + ", next step");
+    if (r.cls) parts.push(r.cls);
+    if (r.done && r.finished && r.finished !== t) parts.push("finished " + fdate(r.finished));
+    if (LTPlan.isChore(r)) parts.push((CHORE_EVERY.find(c => c[0] === r.every) || [0, "Every " + r.every + " days"])[1].toLowerCase() + (r.next > t ? ", back " + fdate(r.next) : ""));
+    else if (!r.done && r.hideUntil && r.hideUntil > t) parts.push("hidden until " + fdate(r.hideUntil));
+    if (day && day !== t) parts.push("planned for " + longDay(day));
+    if (r.due) {
+      const when = r.due === t ? "today" : r.due === LTPlan.addDays(t, 1) ? "tomorrow" : new Date(r.due + "T12:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+      parts.push((r.due < t ? "was due " : "due ") + when + (r.time ? " " + clock(r.time) : ""));
+    }
+    const sent = r.sentTo && !r.done && new Date(r.sentTo.at) > new Date() ? new Date(r.sentTo.at) : null;
+    if (sent) parts.push((r.sentTo.kind === "calendar" ? "sent to calendar for " : "reminder sent for ") + (LTPlan.planDay(sent) === t ? "" : fdate(LTPlan.ymd(sent)) + " ") + hm(sent.toISOString()));
+    if (r.sync) parts.push("waiting to sync");
+    return parts.join(" \u00b7 ");
+  }
+  // The day the quick button works on: the one selected in the planner, or today on other screens
+  const target = () => isPlanner() && day > planToday() ? day : planToday();
+  function planRow(r, t, inToday) {   // inToday: it's already on the day you're looking at
+    const to = target(), dayWord = to === t ? "Today" : new Date(to + "T12:00").toLocaleDateString([], { weekday: "short" });
+    const name = LTPlan.titleOf(r), sub = taskSub(r, t);
+    const box = el("input", { type: "checkbox", checked: !!r.done });
+    box.setAttribute("aria-label", (r.done ? "Mark not done: " : "Mark done: ") + name); box.dataset.k = "tick" + r.id;
+    box.onchange = () => tickTask(r, box.checked);
+    const open = el("button", { className: "pname" }, el("span", { textContent: name }));
+    if (sub) open.append(el("small", { textContent: sub, className: r.due && !r.done && r.due <= LTPlan.addDays(t, 1) && r.due >= t ? "soon" : "" }));
+    open.setAttribute("aria-expanded", String(jOpen === r.id)); open.dataset.k = "open" + r.id;
+    open.onclick = () => { if (r.done) return; jOpen = jOpen === r.id ? null : r.id; jDays = null; list(); };
+    const line = el("div", { className: "pr" }, el("label", { className: "ptick" }, box), open);
+    if (!r.done) {
+      const day = el("button", { textContent: "Day" });
+      day.setAttribute("aria-label", "Choose a day: " + name); day.setAttribute("aria-expanded", String(jDays === r.id)); day.dataset.k = "day" + r.id;
+      day.onclick = () => { jDays = jDays === r.id ? null : r.id; jOpen = null; list(); };
+      const quick = el("button", { textContent: inToday ? "Later" : dayWord });
+      quick.setAttribute("aria-label", (inToday ? (to === t ? "Not today: " : "Not this day: ") : to === t ? "Do today: " : "Do on " + longDay(to) + ": ") + name); quick.dataset.k = "quick" + r.id;
+      quick.onclick = () => moveTo(r, inToday ? "" : to);
+      line.append(day, quick);
+    }
+    const card = el("div", { className: "pt" + (inToday ? " now" : "") + (r.done ? " done" : "") }, line);
+    if (!r.done && jDays === r.id) card.append(daysPanel(r, t));
+    if (!r.done && jOpen === r.id) card.append(taskEditor(r));
+    return card;
+  }
+  function daysPanel(r, t) {
+    const grid = el("div", { className: "pdays" }), chosen = LTPlan.dayFor(r, t);
+    for (let i = 0; i < 7; i++) {
+      const day = LTPlan.addDays(t, i), d = new Date(day + "T12:00");
+      const b = el("button", { className: chosen === day ? "on" : "" }, i === 0 ? "Today" : d.toLocaleDateString([], { weekday: "short" }), el("small", { textContent: d.toLocaleDateString([], { month: "short", day: "numeric" }) }));
+      b.setAttribute("aria-label", longDay(day)); b.setAttribute("aria-pressed", String(chosen === day));
+      b.onclick = () => moveTo(r, day); grid.append(b);
+    }
+    const any = el("button", { textContent: "Any day" }); any.onclick = () => moveTo(r, ""); grid.append(any);
+    // A date box reports a change while you're still choosing, so the day is only saved when you press Set
+    const later = el("input", { type: "date", min: t, value: chosen, ariaLabel: "A later date" }), set = el("button", { textContent: "Set" });
+    set.onclick = () => { if (!later.value || later.value < t) return say("Choose a date from today on."); moveTo(r, later.value); };
+    return el("div", { className: "popen" }, grid, el("label", { textContent: "A later date" }), el("div", { className: "padd" }, later, set), ...timeRows(r, t, chosen));
+  }
+  // "Remind me" and "Add to calendar": pick a date and time, and the iPhone Shortcut does the rest (steps in Settings).
+  function openLink(url) { const a = el("a", { href: url, target: "_top" }); document.body.append(a); a.click(); a.remove(); }
+  function timeRows(r, t, chosen) {
+    const next = LTPlan.nextHour(new Date());
+    const date = el("input", { type: "date", value: chosen && chosen !== t ? chosen : LTPlan.ymd(next), ariaLabel: "Date" });
+    const time = el("input", { type: "time", value: String(next.getHours()).padStart(2, "0") + ":00", ariaLabel: "Time" });
+    const send = kind => {
+      const at = new Date(date.value + "T" + time.value);
+      if (!date.value || !time.value || isNaN(at)) return say("Choose a date and a time.");
+      if (at <= new Date()) return say("That time has passed. Choose a later one.");
+      // Open the Shortcut straight from the tap: iPhones can block a link that opens later on its own.
+      openLink(LTPlan.shortcutLink(kind, LTPlan.titleOf(r), at));
+      saveSent(r, kind, at);
+    };
+    const remind = el("button", { textContent: "Remind me" }), event = el("button", { textContent: "Add to calendar" });
+    remind.onclick = () => send("reminder"); event.onclick = () => send("calendar");
+    return [el("label", { textContent: "At a time" }), el("div", { className: "padd" }, date, time), el("div", { className: "pbtns" }, remind, event)];
+  }
+  // Remember what was sent. No Undo here: it couldn't take back a reminder that is already on the phone.
+  async function saveSent(r, kind, at) {
+    const now = (await S.get(r.id)) || r;
+    const out = LTPlan.setDay(now, LTPlan.planDay(at));
+    out.sentTo = { kind, at: at.toISOString() };
+    await S.put(out);
+    jDays = null; say("Sent to your Shortcut."); list();
+  }
+  function taskEditor(r) {
+    const fromSheet = !!(r.tid || r.aid), chore = LTPlan.isChore(r), panel = el("div", { className: "popen" });
+    const name = el("input", { value: r.title || "", maxLength: 300 }), due = el("input", { type: "date", value: r.due || "" });
+    const steps = el("textarea", { value: LTPlan.steps(r).join("\n"), placeholder: "Leave empty if it's just one thing" });
+    const place = el("select"), where = LTPlan.placeOf(r), notes = el("textarea", { value: r.body || "" });
+    PLACES.forEach(([k, n]) => place.append(el("option", { value: k, textContent: n, selected: k === where })));
+    const field = (label, input) => panel.append(el("label", { textContent: label }), Object.assign(input, { ariaLabel: label }));
+    if (fromSheet) panel.append(el("p", { className: "muted", style: "margin:0", textContent: "The name and due date come from your Sheet. The day, steps and place you set stay on this device." }));
+    else field("Name", name);
+    if (!chore) field("Steps, one per line", steps);
+    if (!fromSheet && !chore) field("Due date (optional)", due);
+    if (!r.aid) field("Place", place);
+    if (!fromSheet) field("Notes (optional)", notes);
+    const save = el("button", { className: "main", textContent: "Save" }), close = el("button", { textContent: "Close" });
+    save.onclick = () => change(r, "Saved.", x => {
+      const out = Object.assign({}, x);
+      if (!fromSheet) out.title = name.value.trim() || x.title;
+      if (!chore) out.steps = LTPlan.parseSteps(steps.value);
+      if (!fromSheet && !chore) out.due = due.value || null;
+      if (place.value !== where) out.area = place.value;   // only saved when you change it; otherwise the app keeps guessing
+      if (!fromSheet) out.body = notes.value;
+      return out;
+    });
+    close.onclick = () => { jOpen = null; list(); };
+    const buttons = el("div", { className: "pbtns" }, save, close);
+    if (!fromSheet) {
+      const del = el("button", { textContent: "Delete" });
+      del.onclick = async () => { const old = (await S.get(r.id)) || r; await S.remove(r.id); jOpen = null; say("Deleted.", () => S.put(old)); list(); };
+      buttons.append(del);
+    }
+    panel.append(buttons); return panel;
+  }
+  // One task on its own, opened from the search
+  function showTask(r) {
+    const t = planToday(), all = el("button", { textContent: "Show the whole list" });
+    jOpen = r.id; jDays = null; all.onclick = () => { jOpen = null; list(); };
+    paint(planRow(r, t, LTPlan.dayFor(r, t) === t), all);
+  }
+  let foldOpen = {};   // which folded lists you opened, kept while the app is open
+  function fold(key, words, rows) {
+    const d = el("details", { className: "pt-fold", open: !!foldOpen[key] }, el("summary", { textContent: words }), ...rows);
+    d.ontoggle = () => { foldOpen[key] = d.open; }; return d;
+  }
+  // Calendar events and exams on one day. A late shift belongs to the evening it started (the day turns at 4 AM).
+  const eventDay = e => LTPlan.planDay(new Date(e.start));
+  function eventsOn(d, all) {
+    const evs = (cal ? cal.evs : []).filter(e => e.allDay ? e.start <= d && e.end > d : eventDay(e) === d)
+      .map(e => ({ title: e.title, where: e.where, area: areaOfEvent(e.title), at: e.allDay ? "" : e.start, time: e.allDay ? "All day" : hm(e.start) + "\u2013" + hm(e.end), past: !e.allDay && new Date(e.end) < new Date() }));
+    const exams = all.filter(r => r.kind === "assignment" && r.akind === "exam" && r.due === d)
+      .map(r => ({ title: "Exam: " + r.title, where: r.cls, area: "study", at: "", time: r.time ? clock(r.time) : "Exam" }));
+    return exams.concat(evs).filter(e => shown(e.area)).sort((a, b) => a.at.localeCompare(b.at));
+  }
+  const PLACES = [["study", "School"], ["home", "Home"], ["health", "Gym"], ["work", "Restaurant"]];
+  const finishedFold = (recs, t) => fold("finished", "Finished lately: untick to bring back", recs.map(r => planRow(r, t, false)));
+  const dot = a => el("i", { className: "dot a-" + a });
+  // ---------- the planner (2026-12-22): the old terminal's calendar, in every building ----------
+  // Pick an area, pick a day, then put tasks on that day. A building opens it on its own area; Town Hall on everything.
+  // It is one screen, so change it here once. What you plan in one place shows in all of them.
+  let day = "", monthShift = 0, weekStart = "";   // day: the selected day; weekStart: the week showing when the calendar is folded to one week
+  let calShort = false; try { calShort = localStorage.getItem("lt-cal-short") === "1"; } catch (e) {}
+  async function planScreen() { const body = el("div"); await planner(body); paint(...(todoNote ? [el("p", { className: "err", textContent: todoNote })] : []), body); quietSync(); pullEvents(); }
+  function areaChips() {
+    const chips = el("div", { className: "chips areas", role: "group" }); chips.setAttribute("aria-label", "Whose plans to show");
+    AREAS.forEach(([k, n]) => {
+      const b = el("button", { className: area === k ? "main" : "" }, k ? dot(k) : "", k ? n : "All"); b.dataset.k = "area" + k;
+      b.setAttribute("aria-pressed", String(area === k)); b.onclick = () => { area = k; jOpen = jDays = null; list(); }; chips.append(b); });
+    return chips;
+  }
+  async function calendarCard(all, t) {
+    const mine = all.filter(r => LTPlan.isTask(r) && shown(LTPlan.placeOf(r)));
+    const grid = LTPlan.monthGrid(t, monthShift), sunday = d => LTPlan.addDays(d, -new Date(d + "T12:00").getDay());
+    const first = weekStart || sunday(day), days = calShort ? [0, 1, 2, 3, 4, 5, 6].map(i => LTPlan.addDays(first, i)) : grid.days;
+    const name = calShort ? "Week of " + new Date(first + "T12:00").toLocaleDateString([], { month: "long", day: "numeric" }) : new Date(grid.month + "-01T12:00").toLocaleDateString([], { month: "long", year: "numeric" });
+    const step = n => () => { if (calShort) weekStart = LTPlan.addDays(first, 7 * n); else monthShift += n; list(); };
+    const nav = (words, label, go) => { const b = el("button", { textContent: words, onclick: go }); b.setAttribute("aria-label", label); b.dataset.k = "nav" + label; return b; };
+    const unit = calShort ? "week" : "month";
+    const top = el("div", { className: "calnav" }, nav("\u25C0", "Earlier " + unit, step(-1)), el("b", { textContent: name }), nav("\u25B6", "Later " + unit, step(1)));
+    const cells = el("div", { className: "calgrid" }, ...["S", "M", "T", "W", "T", "F", "S"].map(x => el("small", { textContent: x, ariaHidden: "true" })));
+    days.forEach(d => {
+      const evs = eventsOn(d, all), on = LTPlan.onDay(mine, d, t), n = on.planned.length + on.due.length;
+      const b = el("button", { className: "cd" + (d === t ? " today" : "") + (d === day ? " on" : "") + (!calShort && d.slice(0, 7) !== grid.month ? " out" : "") },
+        el("span", { textContent: Number(d.slice(8)) }), el("span", { className: "dots" }, ...evs.slice(0, 3).map(e => dot(e.area))));
+      if (n) b.append(el("em", { textContent: n }));
+      b.setAttribute("aria-label", longDay(d) + ", " + plural(evs.length, "event", "events") + ", " + plural(n, "task", "tasks")); b.setAttribute("aria-pressed", String(d === day)); b.dataset.k = "cd" + d;
+      b.onclick = async () => {
+        day = d; jOpen = jDays = null; await list();
+        const h = document.getElementById("dayhead"); if (h && h.getBoundingClientRect().top > innerHeight - 140) h.scrollIntoView({ block: "center" });   // only when the day's list is below the screen
+      };
+      cells.append(b);
+    });
+    const size = el("button", { textContent: calShort ? "Show the month" : "Show one week" });
+    size.onclick = () => { calShort = !calShort; weekStart = ""; monthShift = 0; try { localStorage.setItem("lt-cal-short", calShort ? "1" : ""); } catch (e) {} list(); };
+    const foot = el("div", { className: "calfoot" }, el("span", { className: "muted", textContent: "Dots are events. Numbers are tasks." }), size);
+    const card = el("div", { className: "card calcard" }, top, cells, foot);
+    if (!cal) {
+      const set = await bridgeSetting();
+      card.append(el("p", { className: "muted", style: "margin:6px 0 0", textContent: calNote || (set ? "Reading your calendar\u2026" : "Your calendar isn't connected on this device yet.") }));
+      if (!set) { const go = el("button", { textContent: "Connect my calendar" }); go.onclick = () => parent.postMessage({ open: "settings" }, location.origin); card.append(go); }
+      else if (calNote) { const again = el("button", { textContent: "Try again" }); again.onclick = () => { calNote = ""; pullEvents(true); list(); }; card.append(again); }
+    } else if (days[0] > LTPlan.addDays(LTPlan.monthGrid(t, 1).days.at(-1), 0) || days.at(-1) < LTPlan.monthGrid(t, 0).days[0])
+      card.append(el("p", { className: "muted", style: "margin:6px 0 0", textContent: "Calendar events show for this month and the next. Tasks show for any day." }));
+    return card;
+  }
+  // The selected day: its events, the tasks on it, then everything you could still put on it
+  function dayTasks(body, all, t) {
+    const mine = all.filter(r => LTPlan.isTask(r) && shown(LTPlan.placeOf(r))), p = LTPlan.split(mine, t), on = LTPlan.onDay(mine, day, t);
+    const rows = (recs, here) => recs.map(r => planRow(r, t, here));
+    const isToday = day === t, past = day < t, evs = eventsOn(day, all), left = on.planned.length;
+    const title = (isToday ? "Today, " : "") + longDay(day);
+    body.append(el("h2", { id: "dayhead", textContent: title }));
+    if (evs.length) body.append(el("div", { className: "card evlist" }, ...evs.map(e => el("div", { className: "evr" + (e.past ? " past" : "") }, dot(e.area),
+      el("span", {}, el("span", { textContent: e.title }), el("small", { textContent: [e.time, e.where].filter(Boolean).join(" \u00b7 ") }))))));
+    if (past) {   // nothing is ever marked missed, so a day gone by only shows what happened
+      body.append(...rows(on.done, true));
+      if (!evs.length && !on.done.length) body.append(el("p", { className: "muted", textContent: "Nothing saved for this day." }));
+      const back = el("button", { textContent: "Back to today" }); back.onclick = () => { day = t; monthShift = 0; weekStart = ""; list(); }; body.append(back);
+      return;
+    }
+    body.append(...rows(on.planned, true));
+    const dayWord = isToday ? "Today" : new Date(day + "T12:00").toLocaleDateString([], { weekday: "short" });
+    if (!left && !on.done.length) body.append(el("div", { className: "pempty", textContent: "No tasks picked yet. Tap " + dayWord + " on anything below." }));
+    if (left > 3) body.append(el("p", { className: "muted", textContent: "That's a full day. Later moves something back to your list." }));
+    if (isToday) body.append(...rows(on.done, true));
+    if (on.due.length) body.append(el("h3", { className: "psub", textContent: isToday ? "Due today" : "Due this day" }), ...rows(on.due, false));
+    // A new task goes on the day you're looking at, and belongs to the area you're looking at
+    const words = "Add a task for " + (isToday ? "today" : longDay(day));
+    const name = el("input", { placeholder: words, ariaLabel: words, maxLength: 300, autocomplete: "off" }), add = el("button", { className: "main", textContent: "Add" });
+    name.dataset.k = "add";
+    const doAdd = async () => {
+      const v = name.value.trim(); if (!v) return;
+      const r = await S.put(Object.assign({ kind: "todo", title: v, plan: day }, area ? { area } : {}));
+      say(isToday ? "Added to today." : "Added to " + longDay(day) + ".", () => S.remove(r.id)); list();
+    };
+    add.onclick = doAdd; name.onkeydown = e => { if (e.key === "Enter") doAdd(); };
+    body.append(el("div", { className: "padd", style: "margin-top:8px" }, name, add));
+    body.append(repeatForm());
+    // Everything else
+    const rest = recs => recs.filter(r => !on.planned.includes(r) && !on.due.includes(r));
+    const hasDay = rest(p.hasDay.concat(isToday ? [] : p.today)).sort((a, b) => LTPlan.dayFor(a, t).localeCompare(LTPlan.dayFor(b, t))), any = rest(p.any), far = rest(p.far), old = rest(p.old);
+    body.append(el("h2", { textContent: "Everything else" }));
+    if (any.length) body.append(el("h3", { className: "psub", textContent: "Any day" }), ...rows(any, false));
+    if (hasDay.length) body.append(el("h3", { className: "psub", textContent: "On another day" }), ...rows(hasDay, false));
+    if (!any.length && !hasDay.length) body.append(el("p", { className: "muted", textContent: "Nothing else on this list." }));
+    if (p.later.length) body.append(fold("later", plural(p.later.length, "task comes", "tasks come") + " back later", rows(p.later, false)));
+    if (far.length) body.append(fold("far", plural(far.length, "task", "tasks") + " due in more than 3 weeks", rows(far, false)));
+    if (old.length) body.append(fold("old", plural(old.length, "older task", "older tasks") + " still open", rows(old, false)));
+    const done = LTPlan.finished(mine, t);
+    if (done.length) body.append(finishedFold(done, t));
+  }
+  // Set up something that repeats, like gym three times a week. What you typed stays while the screen redraws.
+  const repeat = { title: "", days: [], time: "14:00", minutes: 90, until: "" };
+  let sentToGoogle = false;   // you went to Google Calendar to save something, so read the calendar again when you come back
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && sentToGoogle) { sentToGoogle = false; pullEvents(true); } });
+  function repeatForm() {
+    const USUAL = { health: "Gym", study: "Study", work: "Work" }, WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const name = el("input", { value: repeat.title || USUAL[area] || "", maxLength: 100, placeholder: "A name, e.g. Gym" });
+    const time = el("input", { type: "time", value: repeat.time }), until = el("input", { type: "date", value: repeat.until, min: planToday() });
+    const long = el("select"); [[30, "30 minutes"], [45, "45 minutes"], [60, "1 hour"], [90, "1 hour 30"], [120, "2 hours"], [180, "3 hours"]].forEach(([m, n]) => long.append(el("option", { value: m, textContent: n, selected: m === repeat.minutes })));
+    const where = el("p", { className: "muted", style: "margin:8px 0 0" });
+    const showWhere = () => { const a = areaOfEvent(name.value); where.textContent = name.value.trim() ? "It will show under " + AREAS.find(x => x[0] === a)[1] + ", because of its name." : ""; };
+    name.oninput = () => { repeat.title = name.value; showWhere(); }; showWhere();
+    time.onchange = () => { repeat.time = time.value; }; until.onchange = () => { repeat.until = until.value; }; long.onchange = () => { repeat.minutes = Number(long.value); };
+    const days = el("div", { className: "wdays", role: "group" }); days.setAttribute("aria-label", "Days");
+    WEEKDAYS.forEach((d, i) => {
+      const b = el("button", { type: "button", textContent: d.slice(0, 2) }); b.setAttribute("aria-label", d);
+      const draw = () => { const on = repeat.days.includes(i); b.className = on ? "main" : ""; b.setAttribute("aria-pressed", String(on)); };
+      b.onclick = () => { repeat.days = repeat.days.includes(i) ? repeat.days.filter(x => x !== i) : repeat.days.concat(i); draw(); }; draw(); days.append(b); });
+    const go = el("button", { className: "main", textContent: "Open in Google Calendar" });
+    go.onclick = () => {
+      if (!name.value.trim()) return say("Give it a name first.");
+      if (!repeat.days.length) return say("Pick at least one day.");
+      if (!time.value) return say("Choose a time.");
+      const url = LTPlan.repeatLink({ title: name.value.trim(), days: repeat.days, time: time.value, minutes: Number(long.value), from: day > planToday() ? day : LTPlan.ymd(new Date()), until: until.value, tz: Intl.DateTimeFormat().resolvedOptions().timeZone });
+      if (!url) return say("The last day is before the first one. Choose a later last day.");
+      sentToGoogle = true;
+      const a = el("a", { href: url, target: "_blank", rel: "noopener" }); document.body.append(a); a.click(); a.remove();
+      say("Press Save in Google Calendar, then come back.");
+    };
+    const field = (label, input) => el("div", {}, el("label", { textContent: label }), Object.assign(input, { ariaLabel: label }));
+    return fold("repeat", "Set up something that repeats", [el("div", { className: "card" }, field("Name", name), where, el("label", { textContent: "Days" }), days,
+      el("div", { className: "row" }, field("Starts at", time), field("Lasts", long)), field("Last day (optional)", until), go,
+      el("p", { className: "muted", style: "margin:8px 0 0", textContent: "Google Calendar opens with this filled in. Check that it says it repeats, then press Save. To change it later, edit it in Google Calendar." }))]);
+  }
+  async function planner(body) {
+    const t = planToday(), all = await S.all();
+    if (!day) day = t;
+    body.append(areaChips(), await calendarCard(all, t));
+    const pack = day === t && shown("home") ? packCard() : null;
+    if (pack) body.append(pack);
+    dayTasks(body, all, t);
+    if (day === t) backToday(body, all, t);
+    body.append(noteFold(all, "note"), docsFold(await bridgeSetting(), all), noteFold(all, "waiting"));
+    body.append(...claudeAndSync(await bridgeSetting()));
+  }
+  // Notes and what you're waiting on: under every planner since the Journal button left. Older ones have no place, so they count as Home.
+  function noteFold(all, kind) {
+    const note = kind === "note", words = note ? "A quick note, one line" : "What are you waiting on?";
+    const mine = all.filter(r => r.kind === kind && !r.done && !(r.next && r.next <= today()) && shown(r.area || "home"));
+    const sticky = note && shown("home") ? all.filter(r => r.kind === "todo" && r.tid && r.isNote && !r.done) : [];
+    const i = el("input", { placeholder: words, ariaLabel: words }), add = el("button", { className: "main", textContent: "Add" }); i.dataset.k = "add" + kind;
+    const doAdd = async () => { const v = i.value.trim(); if (!v) return; const r = await S.put(Object.assign({ kind, title: v, topic: "", since: today(), done: false }, area ? { area } : {})); say("Added.", () => S.remove(r.id)); list(); };
+    add.onclick = doAdd; i.onkeydown = e => { if (e.key === "Enter") doAdd(); };
+    const n = mine.length + sticky.length;
+    return fold(kind, (note ? "Notes" : "Waiting on") + (n ? " \u00b7 " + n : ""), [el("div", { className: "padd" }, i, add), ...sticky.map(stickyRow),
+      ...mine.map(r => itemRow({ title: r.title, sub: [r.since ? (note ? "added " : "since ") + fdate(r.since) : ""], onTick: () => finish(r) }))]);
+  }
+  // ---------- write to Google Docs (2026-12-22) ----------
+  // What you type is sent to the Sheet, and your own Google script adds it to the document within about 5 minutes (src/docs.js).
+  // The text stays in this browser until every part has arrived, so a lost connection never loses it.
+  const DOCS_NAME = "Google Docs list", DRAFT_KEY = "lt-doc-draft", PART_SIZE = 600;   // the bridge takes 2,000 characters at a time
+  const DOC_LINK = /^https:\/\/docs\.google\.com\/document\/d\/[\w-]+\/edit$/;
+  let docDraft = { text: "", doc: "", id: "" }, docsAsked = 0, docsSay = "", docsSending = false, docsNaming = false;
+  try { docDraft = Object.assign(docDraft, JSON.parse(localStorage.getItem(DRAFT_KEY))); } catch (e) {}
+  function keepDraft(change) {
+    Object.assign(docDraft, change);
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(docDraft)); } catch (e) {}
+  }
+  const docsWords = e => e.message === "OLD_BRIDGE" ? "Google hasn't got this update yet. Try again in a few minutes." : /^Couldn't reach/.test(e.message) ? "Couldn't reach Google just now. Your words are still here." : e.message;
+  async function saveDocs(docs) {
+    const good = (Array.isArray(docs) ? docs : []).filter(d => d && typeof d.name === "string").map(d => ({ name: d.name, url: DOC_LINK.test(d.url) ? d.url : "" }));
+    const old = (await S.all({ kind: "setting" })).find(r => r.title === DOCS_NAME);
+    await S.put(Object.assign({}, old, { kind: "setting", title: DOCS_NAME, docs: good }));
+  }
+  async function pullDocs(set) {   // at most once a minute
+    if (Date.now() - docsAsked < 60e3) return;
+    docsAsked = Date.now();
+    try { await saveDocs((await bridgeCall(set, { op: "docs" })).docs); docsSay = ""; } catch (e) { docsSay = docsWords(e); }
+    if (isPlanner() && !busy()) list();
+  }
+  function docsFold(set, all) {
+    const words = "Write to Google Docs";
+    if (!set) {
+      const make = el("a", { href: "https://docs.google.com/document/create", target: "_blank", rel: "noopener", textContent: "Open a new Google Doc" });
+      return fold("docs", words, [el("p", { className: "muted", textContent: "To send notes from here, connect this device in Town Hall \u203a Settings." }), make]);
+    }
+    const saved = all.find(r => r.kind === "setting" && r.title === DOCS_NAME), docs = (saved && saved.docs) || [];
+    const chosen = docs.find(d => d.name === docDraft.doc) || docs[0];
+    const pick = el("select", { ariaLabel: "Which document" });
+    docs.forEach(d => pick.append(el("option", { value: d.name, textContent: d.name, selected: d === chosen })));
+    pick.onchange = () => { keepDraft({ doc: pick.value, id: "" }); docsSay = ""; pick.blur(); list(); };
+    const text = el("textarea", { value: docDraft.text, maxLength: 20000, placeholder: "Notes, a lab observation, an idea\u2026", ariaLabel: "What to add to the document" });
+    text.dataset.k = "doctext"; text.style.marginTop = "8px";
+    text.oninput = () => keepDraft({ text: text.value, id: "" });   // changed words are a new note
+    const send = el("button", { className: "main", textContent: "Add to the document", disabled: docsSending || !chosen });
+    const msg = el("p", { className: "muted", textContent: docsSay }); msg.setAttribute("role", "status");
+    send.onclick = async () => {
+      if (!docDraft.text.trim()) return (msg.textContent = "Write something first.");
+      const id = docDraft.id || crypto.randomUUID(), letters = Array.from(docDraft.text.trim()), parts = [];
+      for (let i = 0; i < letters.length; i += PART_SIZE) parts.push(letters.slice(i, i + PART_SIZE).join(""));
+      keepDraft({ id, doc: chosen.name });   // the same id on a second try, so nothing is added twice
+      docsSending = send.disabled = text.disabled = pick.disabled = true;
+      try {
+        for (let n = 0; n < parts.length; n++) {
+          msg.textContent = parts.length > 1 ? "Sending part " + (n + 1) + " of " + parts.length + "\u2026" : "Sending\u2026";
+          await bridgeCall(set, { op: "docnote", id, part: n + 1, of: parts.length, doc: chosen.name, text: parts[n] });
+        }
+        keepDraft({ text: "", id: "" });
+        docsSay = "Sent. It will be in " + chosen.name + " in about 5 minutes.";
+      } catch (e) { docsSay = docsWords(e); }
+      docsSending = false; list();
+    };
+    const open = chosen && chosen.url ? el("a", { className: "doclink", href: chosen.url, target: "_blank", rel: "noopener", textContent: "Open " + chosen.name })
+      : el("p", { className: "muted", textContent: chosen ? "Google is making this document. It opens from here in about 5 minutes, and you can already write to it." : "" });
+    if (!chosen) { text.disabled = true; text.placeholder = "Reading your documents\u2026"; }
+    const d = fold("docs", words, [pick, text, send, msg, open, newDoc(set)]); d.id = "docsbox";
+    const before = d.ontoggle;
+    d.ontoggle = () => { before(); if (d.open) pullDocs(set); };
+    return d;
+  }
+  function newDoc(set) {
+    if (!docsNaming) { const b = el("button", { textContent: "+ New document" }); b.onclick = () => { docsNaming = true; list(); }; return b; }
+    const name = el("input", { placeholder: "Its name, e.g. Biology lab", ariaLabel: "Name of the new document", maxLength: 80, autocomplete: "off" }), make = el("button", { className: "main", textContent: "Make it" });
+    name.dataset.k = "docname";
+    const go = async () => {
+      const v = name.value.trim(); if (!v) return;
+      make.disabled = true; make.textContent = "Making\u2026";
+      try { await saveDocs((await bridgeCall(set, { op: "newdoc", name: v })).docs); docsNaming = false; docsSay = ""; keepDraft({ doc: v, id: "" }); list(); }
+      catch (e) { make.disabled = false; make.textContent = "Make it"; docsSay = docsWords(e); say(docsSay); }   // the name stays in the box
+    };
+    make.onclick = go; name.onkeydown = e => { if (e.key === "Enter") go(); };
+    return el("div", { className: "padd" }, name, make);
+  }
+  // Other records you asked to see again (notes, car, waiting...): not tasks, so they have their own row
+  function backToday(body, all, t) {
+    const others = all.filter(r => !r.done && !LTPlan.isTask(r) && r.next && !HIDDEN.includes(r.kind) && r.kind !== "setting" && r.kind !== "assignment" && !r.isNote && shown(AREA[r.kind] || "home"));
+    const back = others.filter(r => r.next <= t), soon = others.filter(r => r.next > t && r.next < LTPlan.addDays(t, 7)).sort((a, b) => a.next.localeCompare(b.next));
+    if (back.length) body.append(el("h2", { textContent: "Back today" }), ...back.map(dueRow));
+    if (soon.length) body.append(el("h2", { textContent: "Coming back this week" }), ...soon.map(row));
+  }
+  // ---------- assignments (T4): Canvas -> Sheet -> bridge -> here; ticks go back the same way ----------
+  // The bridge is a tiny Apps Script web app (life-tracker/bridge) that can only list assignments and tick them.
+  // Its address and secret code are saved inside this encrypted store, never in the app's public code.
+  // (shared with the Week page: app/bridge.js)
+  const B = LTBridge.create(S), bridgeSetting = B.setting, bridgeCall = B.call;
+  // Calendar events come the same way, at most once every 5 minutes. A failure only leaves the events out.
+  let calTried = 0, calNote = "";
+  async function pullEvents(force) {
+    if (!force && Date.now() - calTried < 5 * 60e3) return;
+    calTried = Date.now();
+    try {
+      const c = await B.calendar();
+      calNote = "";
+      if (!c) { calTried = 0; return; }
+      cal = c; parent.postMessage({ calendar: c }, location.origin);
+      if (!busy() && showsPlan()) list();
+    } catch (e) { const old = calNote; calNote = e.message === "OLD_BRIDGE" ? "Your calendar will show here after one last update to the bridge." : e.message;
+      if (calNote !== old && !busy() && showsPlan()) list(); }
+  }
+  // Don't redraw while something is open or being typed: it would be wiped
+  let editing = false;   // the record form is open
+  function busy() {
+    const a = document.activeElement;
+    return !!(editing || jOpen || jDays || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== "checkbox"));
+  }
+  let lastPull = 0, lastTry = 0, syncing = null, syncNote = "", todoNote = "";
+  // Mark a tick as sent. Reads the newest copy first: you may have picked a day, or unticked it, while it was sending.
+  async function sent(r) {
+    const now = await S.get(r.id);
+    if (now && now.sync === r.sync) await S.put(Object.assign({}, now, { sync: null }));
+  }
+  async function saveMerge(m) {
+    for (const x of m.put) await S.put(LTPlan.noticed(x.id && await S.get(x.id), x, planToday()));
+    for (const x of m.drop) await S.remove(x.id);
+  }
+  // One trip to the bridge brings both your assignments and your Sheet to-dos (C1). Ticks made here go first.
+  async function syncAssignments(force) {
+    const set = await bridgeSetting();
+    if (!set) return { connected: false, changed: false };
+    if (syncing) return syncing;
+    lastTry = Date.now();
+    syncing = (async () => {
+      let changed = false, remote = null, todos = null;
+      try {
+        for (const r of (await S.all({ kind: "assignment" })).filter(x => x.sync)) {
+          try { remote = (await bridgeCall(set, { op: "done", id: r.aid, done: !!r.done })).assignments; }
+          catch (e) { if (!/not in the sheet/i.test(e.message)) throw e; }
+          await sent(r); changed = true;
+        }
+        if (!remote && (force || Date.now() - lastPull > 5 * 60e3)) remote = (await bridgeCall(set, { op: "list" })).assignments;
+        if (remote) {
+          const m = LTAssign.merge(await S.all({ kind: "assignment" }), remote);
+          await saveMerge(m);
+          changed = changed || m.put.length + m.drop.length > 0;
+        }
+        try {   // Sheet to-dos: an older bridge doesn't know them yet, and that mustn't stop assignments
+          for (const r of (await S.all({ kind: "todo" })).filter(x => x.tid && x.sync)) {
+            try { todos = (await bridgeCall(set, { op: "todo", key: r.tid, done: !!r.done })).todos; }
+            catch (e) {
+              if (!/not in the sheet/i.test(e.message)) throw e;
+              // an old row may have been given an Id since: find it by its words and date, then send again
+              const now = (await bridgeCall(set, { op: "todos" })).todos || [], same = now.find(t => t.task === r.title && (t.date || null) === (r.due || null));
+              if (same) todos = (await bridgeCall(set, { op: "todo", key: same.key, done: !!r.done })).todos;
+            }
+            await sent(r); changed = true;
+          }
+          if (!todos && (force || remote)) todos = (await bridgeCall(set, { op: "todos" })).todos;
+          if (todos) {
+            const m = LTAssign.mergeTodos(await S.all({ kind: "todo" }), todos);
+            await saveMerge(m);
+            changed = changed || m.put.length + m.drop.length > 0;
+          }
+          todoNote = "";
+        } catch (e) { todoNote = e.message === "OLD_BRIDGE" ? "Paste the new bridge code (bridge/Code.js) into your bridge to bring in your Sheet to-dos." : e.message; }
+        if (remote) lastPull = Date.now();
+        syncNote = "Synced " + new Date(lastPull || Date.now()).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        return { connected: true, changed };
+      } catch (e) { syncNote = e.message === "OLD_BRIDGE" ? "The bridge needs its new code." : e.message; return { connected: true, changed, err: syncNote }; }
+    })();
+    try { return await syncing; } finally { syncing = null; }
+  }
+  // Sync in the background, then redraw if something changed (not while you're typing)
+  function bgSync(force) {
+    const was = syncNote;
+    syncAssignments(force).then(r => { if ((r.changed || force || was !== syncNote) && (showsPlan() || lens === "all") && S.unlocked && !busy()) list(); });
+  }
+  // lastTry, not lastPull: a failed sync waits too, so it never loops
+  function quietSync() { if (!syncing && Date.now() - lastTry > 5 * 60e3) bgSync(); }
+  // ---------- one row for anything you finish (C1 step 2) ----------
+  // Tick to finish. "Another day" (only where a thing can come back) brings it back in 3 days, next week or next month.
+  // For things that are not tasks: notes, waiting items, records coming back, habits and your bag. Tasks use planRow.
+  const KIND_NAME = { note: "Note", todo: "To-do", lift: "Lift", habit: "Habit", journal: "Journal entry", grocery: "Grocery", car: "Car", work: "Work",
+    waiting: "Waiting", assignment: "Assignment" };
+  const fdate = d => !d ? "" : d === today() ? "today" : new Date(d + "T12:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  function itemRow(o) {   // { title, sub: [..], late, done, waiting, onTick(checked), onLater(days), tickLabel }
+    const box = el("input", { type: "checkbox", checked: !!o.done, style: "width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--accent)" });
+    box.setAttribute("aria-label", (o.done ? "Mark not done: " : (o.tickLabel || "Mark done: ")) + o.title);
+    box.onchange = () => o.onTick(box.checked);
+    const sub = (o.sub || []).filter(Boolean).concat(o.waiting ? ["waiting to sync"] : []).join(" \u00b7 ");
+    const text = el("span", { style: "flex:1;min-width:0" }, el("span", { textContent: o.title, style: "display:block;overflow-wrap:anywhere;" + (o.done ? "text-decoration:line-through;opacity:.6" : "") }),
+      sub ? el("small", { className: "muted", style: "display:block;color:" + (o.late ? "var(--warn)" : "var(--muted)"), textContent: sub }) : "");
+    const rowEl = el("div", { className: "card", style: "display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:8px 0" },
+      el("label", { style: "flex:1;display:flex;gap:12px;align-items:center;margin:0;color:inherit;font-size:16px;min-width:0" }, box, text));
+    if (o.onLater) {
+      const menu = el("div", { style: "flex-basis:100%;display:none;gap:6px;flex-wrap:wrap" });
+      [[3, "In 3 days"], [7, "Next week"], [30, "Next month"]].forEach(([n, label]) => { const b = el("button", { textContent: label, style: "margin:0" }); b.onclick = () => o.onLater(n); menu.append(b); });
+      const later = el("button", { textContent: "Another day", style: "margin:0;flex:none" }); later.setAttribute("aria-expanded", "false");
+      later.onclick = () => { const open = menu.style.display === "none"; menu.style.display = open ? "flex" : "none"; later.setAttribute("aria-expanded", String(open)); };
+      rowEl.append(later, menu);
+    }
+    return rowEl;
+  }
+  const clock = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); if (!m) return t || ""; const h = +m[1]; return (h % 12 || 12) + ":" + m[2] + (h < 12 ? " AM" : " PM"); };
+  const dueText = r => !r.due ? "No due date" : fdate(r.due) + (r.time ? " " + clock(r.time) : "");
+  const stickyRow = r => itemRow({ title: r.title, sub: ["Sticky note", r.due ? dueText(r) : ""], done: r.done, waiting: r.sync, onTick: c => tickTask(r, c) });   // a note from your Sheet
+  const examRow = r => el("div", { className: "card" }, el("b", { textContent: r.title }), el("small", { className: "muted", style: "display:block", textContent: [r.cls, dueText(r)].filter(Boolean).join(" \u00b7 ") }));
+  // Under every planner: a box for Claude's weekly plan, and when things last synced
+  function claudeAndSync(set) {
+    if (!set) return [];
+    const refresh = el("button", { textContent: "Refresh" });
+    refresh.onclick = () => { refresh.disabled = true; refresh.textContent = "Refreshing\u2026"; pullEvents(true); docsAsked = 0; if (foldOpen.docs) pullDocs(set); bgSync(true); };
+    // For Claude: a quick-add box. The row lands in the "For Claude" tab of your Sheet for the weekly plan.
+    const ci = el("input", { type: "text", placeholder: "Something for Claude to plan for", maxLength: 300, autocomplete: "off", ariaLabel: "Item for Claude" });
+    const cn = el("input", { type: "text", placeholder: "Notes (optional)", maxLength: 1000, autocomplete: "off", ariaLabel: "Notes for Claude" });
+    const cb = el("button", { className: "main", textContent: "Send to Claude" }), cm = el("p", { className: "muted" });
+    cb.onclick = async () => {
+      if (!ci.value.trim()) return (cm.textContent = "Type something to send first.");
+      cb.disabled = true; cm.textContent = "Sending…";
+      try {
+        const j = await bridgeCall(set, { op: "claude", item: ci.value.trim(), notes: cn.value.trim() });
+        ci.value = ""; cn.value = ""; cm.textContent = "Sent. " + (j.waiting || 1) + " waiting for Claude's next plan.";
+      } catch (e) { cm.textContent = e.message === "OLD_BRIDGE" ? "Paste the new bridge code (bridge/Code.js) into your bridge to use this." : e.message; }   // the text stays in the box
+      cb.disabled = false;
+    };
+    const claudeBox = el("div", { className: "card" }, ci, cn, cb, cm);
+    return [fold("claude", "Ask Claude to plan something", [claudeBox]),
+      el("div", { className: "calfoot", style: "margin-top:12px" }, el("span", { className: "muted", textContent: syncNote || "Checking for changes\u2026" }), refresh)];
+  }
+
+  function row(r) {
+    const b = el("button", { className: "rec" }); b.append(r.title || "(untitled)", el("small", { textContent: [KIND_NAME[r.kind] || r.kind, r.topic, r.next ? "back " + fdate(r.next) : "", r.done ? "done" : ""].filter(Boolean).join(" · ") }));
+    b.onclick = () => edit(r); return b;
+  }
+  // A record that's back today: tick when it's finished, or Later to bring it back. Each "later" is counted,
+  // so a record you keep putting off is easy to spot.
+  function dueRow(r) {
+    return itemRow({ title: r.title || "(untitled)", sub: [KIND_NAME[r.kind] || r.kind, r.next && r.next < today() ? "since " + fdate(r.next) : "back today", (r.snoozed || 0) >= 3 ? "put off " + r.snoozed + " times: still worth keeping?" : ""],
+      late: (r.snoozed || 0) >= 3,
+      onTick: () => finish(r),
+      onLater: n => { const day = addDays(today(), n); return change(r, "Back " + fdate(day) + ".", x => Object.assign({}, x, { next: day, snoozed: (x.snoozed || 0) + 1 })); } });
+  }
+  function edit(r) {
+    editing = true;
+    const f = { title: el("input", { value: r.title || "" }), topic: el("input", { value: r.topic || "", placeholder: "What it's about, e.g. O-Chem, Car, Rent" }),
+      kind: el("select"), next: el("input", { type: "date", value: r.next || "" }), body: el("textarea", { value: r.body || "" }) };
+    KINDS.forEach(k => f.kind.append(el("option", { value: k, textContent: KIND_NAME[k] || k, selected: k === (r.kind || "note") })));
+    const extra = el("div"), xf = {};
+    const drawExtra = () => { extra.replaceChildren(); Object.keys(xf).forEach(k => delete xf[k]);
+      (FIELDS[f.kind.value] || []).forEach(([k, label, type]) => {
+        const i = type === "checkbox" ? el("input", { type, checked: !!r[k], style: "width:auto;min-height:0" }) : el("input", { type, value: r[k] == null ? "" : r[k], step: type === "number" ? "any" : undefined });
+        xf[k] = i; extra.append(type === "checkbox" ? el("label", { style: "display:flex;gap:10px;align-items:center" }, i, el("span", { textContent: label })) : el("div", {}, el("label", { textContent: label }), i));
+      }); };
+    f.kind.onchange = drawExtra; drawExtra();
+    const doneBox = el("input", { type: "checkbox", checked: !!r.done, style: "width:auto;min-height:0" });
+    const save = el("button", { className: "main", textContent: "Save" }), back = el("button", { textContent: "Back" }), del = el("button", { textContent: "Delete" });
+    save.onclick = async () => {
+      const more = {};
+      Object.entries(xf).forEach(([k, i]) => { more[k] = i.type === "checkbox" ? i.checked : i.type === "number" ? (i.value === "" ? null : Number(i.value)) : (i.value || null); });
+      await S.put(Object.assign({}, r, more, { title: f.title.value.trim(), topic: f.topic.value.trim(), kind: f.kind.value, next: f.next.value || null, body: f.body.value, done: doneBox.checked })); list();
+    };
+    back.onclick = () => list();
+    del.onclick = async () => { if (del.dataset.sure) { await S.remove(r.id); list(); } else { del.dataset.sure = 1; del.textContent = "Tap again to delete for good"; } };
+    main.replaceChildren(el("h1", { textContent: r.id ? "Edit record" : "New record" }),
+      el("label", { textContent: "Title" }), f.title, el("div", { className: "row" }, el("div", {}, el("label", { textContent: "Type" }), f.kind), el("div", {}, el("label", { textContent: "Bring it back on (optional)" }), f.next)),
+      extra, el("label", { style: "display:flex;gap:10px;align-items:center" }, doneBox, el("span", { textContent: "Done" })), el("label", { textContent: "About (optional)" }), f.topic, el("label", { textContent: "Notes" }), f.body, el("div", {}, save, back, r.id ? del : ""));
+    f.title.focus();
+  }
+  function today() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  // ---------- Health (C1 step 5): log a lift, tick today's habits, see recent lifts ----------
+  function streakOf(days, t) {   // days in a row up to today (or up to yesterday, if today isn't ticked yet)
+    const set = new Set(days || []); let d = set.has(t) ? t : addDays(t, -1), n = 0;
+    while (set.has(d)) { n++; d = addDays(d, -1); }
+    return n;
+  }
+  // ---------- Gym: split, today's workout, machines (the Town's old Gym sheet, now in the Gym screen) ----------
+  const GYM_SPLITS = {
+    bro: ["Bro split", [["Back & Biceps", ["back", "biceps"]], ["Chest & Triceps", ["chest", "triceps"]], ["Hamstrings & Glutes", ["hamstrings", "glutes"]], ["Shoulders", ["shoulders"]], ["Quads & Calves", ["quads", "calves"]], ["Arms", ["biceps", "triceps", "forearms"]]]],
+    ppl: ["Push / Pull / Legs", [["Push", ["chest", "shoulders", "triceps"]], ["Pull", ["back", "biceps", "forearms"]], ["Hamstrings & Glutes", ["hamstrings", "glutes"]], ["Quads & Calves", ["quads", "calves", "core"]]]],
+    ul: ["Upper / Lower", [["Upper", ["chest", "back", "shoulders", "biceps", "triceps", "forearms"]], ["Hamstrings & Glutes", ["hamstrings", "glutes", "core"]], ["Upper", ["chest", "back", "shoulders", "biceps", "triceps", "forearms"]], ["Quads & Calves", ["quads", "calves", "core"]]]]
+  };
+  // [muscle, machine, max in lb (null = not set), note]; the maxes you entered on 11/4
+  const GYM_MACHINES = [
+    ["hamstrings", "Seated curl", 115], ["calves", "Calf extensions", 175], ["quads", "Squats", 45, "each side"], ["quads", "Leg press", 145], ["quads", "Leg extensions", 150],
+    ["glutes", "Hip abduction", null], ["glutes", "Hip adduction", 125], ["quads", "Linear leg press", null, "3\u00d745 + 1\u00d725 plates"],
+    ["back", "Row", 130], ["back", "Pulldown", 105], ["back", "Rear deltoid", 85], ["back", "Pull-ups", null],
+    ["biceps", "Curls", 65], ["biceps", "Seated curls", 50],
+    ["chest", "Chest press", 120], ["chest", "Bench press", 30, "each side"], ["chest", "Incline dumbbell press", 35, "each"], ["chest", "Seated dip", 110], ["chest", "Pectoral fly", 85],
+    ["triceps", "Tricep pulldown", 17.5], ["triceps", "Cable lateral raise", 2, "as entered"], ["triceps", "Tricep press", 115],
+    ["shoulders", "Shoulder press", 80], ["shoulders", "Cable shoulder", 3, "as entered"], ["shoulders", "Cable shoulder (front)", 12.5], ["shoulders", "Cable shoulder (back)", 12.5, "+1"], ["shoulders", "Lateral raise", 50],
+    ["forearms", "Forearm curl", 50]
+  ];
+  const MUSCLE_NAME = { back: "Back", biceps: "Biceps", chest: "Chest", triceps: "Triceps", hamstrings: "Hamstrings", glutes: "Glutes", quads: "Quads", calves: "Calves", shoulders: "Shoulders", forearms: "Forearms", core: "Core" };
+  function gymPlan(lifts, habits, t, pick, redraw) {
+    let key = "bro"; try { key = localStorage.getItem("lt-gym-split") || "bro"; } catch (e) {}
+    if (!GYM_SPLITS[key]) key = "bro";
+    const days = GYM_SPLITS[key][1];
+    // a gym session = a day with a lift logged, or a day ticked on a Gym habit
+    const sessions = new Set(lifts.map(l => l.date).filter(Boolean));
+    habits.concat([]).forEach(h => { if (/gym/i.test(h.title)) (h.days || []).forEach(d => sessions.add(d)); });
+    const doneToday = sessions.has(t);
+    // the workout you picked yourself, kept per split: { bro: { day: 2, from: "2026-12-22" } }
+    let picks = {}; try { picks = JSON.parse(localStorage.getItem("lt-gym-day")) || {}; } catch (e) {}
+    const idx = LTPlan.gymDay(days.length, [...sessions], t, picks[key]), show = days[idx], after = days[(idx + 1) % days.length];
+    const pickDay = el("select", { ariaLabel: "Workout for today" });
+    days.forEach((d, i) => pickDay.append(el("option", { value: String(i), textContent: "Day " + (i + 1) + " \u00b7 " + d[0], selected: i === idx })));
+    pickDay.onchange = () => { picks[key] = { day: Number(pickDay.value), from: t }; try { localStorage.setItem("lt-gym-day", JSON.stringify(picks)); } catch (e) {} redraw(); };
+    const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 6);
+    const wk = [...sessions].filter(d => d >= ymd(weekAgo) && d <= t).length;
+    const pickSplit = el("select", { ariaLabel: "Workout split" });
+    Object.entries(GYM_SPLITS).forEach(([k, v]) => { const o = el("option", { value: k, textContent: v[0] }); if (k === key) o.selected = true; pickSplit.append(o); });
+    pickSplit.onchange = () => { try { localStorage.setItem("lt-gym-split", pickSplit.value); } catch (e) {} redraw(); };
+    const box = el("div", { className: "card" }, el("h2", { textContent: (doneToday ? "Done today: " : "Next up: ") + show[0], style: "margin:0 0 4px" }),
+      el("small", { className: "muted", style: "display:block;margin-bottom:6px", textContent: wk + (wk === 1 ? " session" : " sessions") + " in the last 7 days. After this one: " + after[0] + "." }),
+      el("label", { textContent: "Workout for today" }, pickDay), el("label", { textContent: "Split", style: "display:block;margin-top:8px" }, pickSplit));
+    const lastOf = name => lifts.find(l => l.title.toLowerCase() === name.toLowerCase());
+    show[1].forEach(mu => {
+      box.append(el("h3", { textContent: MUSCLE_NAME[mu] || mu, style: "margin:10px 0 4px" }));
+      GYM_MACHINES.filter(m => m[0] === mu).forEach(m => {
+        const l = lastOf(m[1]), w = l ? l.weight : m[2];
+        const sub = l ? [l.weight != null ? l.weight + " lb" : "", l.reps ? "\u00d7 " + l.reps : "", l.date ? fdate(l.date) : ""].filter(Boolean).join(" ")
+                      : (m[2] != null ? "max " + m[2] + " lb" + (m[3] ? " (" + m[3] + ")" : "") : (m[3] || "no max yet"));
+        const b = el("button", { type: "button", style: "display:flex;justify-content:space-between;width:100%;text-align:left;min-height:44px;padding:6px 10px;margin:3px 0;background:var(--paper);border:1px solid var(--line);border-radius:10px" }, el("b", { textContent: m[1] }), el("small", { className: "muted", textContent: sub }));
+        b.onclick = () => pick(m[1]); box.append(b);
+      });
+    });
+    box.append(el("small", { className: "muted", style: "display:block;margin-top:6px", textContent: "Tap a machine to fill the log below." }));
+    return box;
+  }
+  async function healthScreen() {
+    const recs = await S.all(), t = today();
+    const lifts = recs.filter(r => r.kind === "lift").sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const habits = recs.filter(r => r.kind === "habit" && !r.done).sort((a, b) => a.title.localeCompare(b.title));
+    const names = [...new Set(lifts.map(l => l.title).filter(Boolean))], dl = el("datalist", { id: "liftnames" });
+    names.forEach(n => dl.append(el("option", { value: n })));
+    const ex = el("input", { placeholder: "Exercise, e.g. Bench press", ariaLabel: "Exercise", autocomplete: "off" }); ex.setAttribute("list", "liftnames");
+    const wt = el("input", { type: "number", step: "any", inputMode: "decimal", placeholder: "Weight (lb)", ariaLabel: "Weight in pounds" });
+    const rp = el("input", { type: "number", inputMode: "numeric", placeholder: "Reps", ariaLabel: "Reps" });
+    const last = el("p", { className: "muted", style: "margin:4px 0" }), save = el("button", { className: "main", textContent: "Log it" }), msg = el("p", { className: "err" });
+    ex.oninput = () => { const l = lifts.find(x => x.title.toLowerCase() === ex.value.trim().toLowerCase()); last.textContent = l ? "Last time: " + [l.weight != null ? l.weight + " lb" : "", l.reps ? "\u00d7 " + l.reps : "", l.date ? fdate(l.date) : ""].filter(Boolean).join(" ") : ""; };
+    save.onclick = async () => { const n = ex.value.trim(); if (!n) return (msg.textContent = "Which exercise?"); if (wt.value === "") return (msg.textContent = "Add the weight.");
+      await S.put({ kind: "lift", title: n, topic: "Lifts", weight: Number(wt.value), reps: rp.value === "" ? null : Number(rp.value), date: t }); list(); };
+    const log = el("div", { className: "card" }, el("h2", { textContent: "Log a lift", style: "margin:0 0 6px" }), ex, dl, last, el("div", { className: "row" }, wt, rp), save, msg);
+    const habitRow = h => { const days = h.days || [], on = days.includes(t), n = streakOf(days, t);
+      return itemRow({ title: h.title, sub: ["Habit", n ? n + "-day streak" : "", h.goal ? "goal " + h.goal + " a week" : ""], done: on,
+        onTick: async c => { const d = new Set(days); if (c) d.add(t); else d.delete(t); await S.put(Object.assign({}, h, { days: [...d].sort().slice(-400) })); list(); } }); };
+    const hi = el("input", { placeholder: "A new habit", ariaLabel: "New habit" }), ha = el("button", { textContent: "Add" });
+    const addHabit = async () => { const v = hi.value.trim(); if (!v) return; await S.put({ kind: "habit", title: v, topic: "", days: [] }); list(); };
+    ha.onclick = addHabit; hi.onkeydown = e => { if (e.key === "Enter") addHabit(); };
+    const liftRow = l => el("div", { className: "card" }, el("b", { textContent: l.title }), el("small", { className: "muted", style: "display:block", textContent: [l.weight != null ? l.weight + " lb" : "", l.reps ? "\u00d7 " + l.reps : "", l.date ? fdate(l.date) : ""].filter(Boolean).join(" \u00b7 ") }));
+    // Gym step: your split, today's workout, and your machines with their last weight (first set from your 11/4 list)
+    const plan = gymPlan(lifts, habits, t, name => { ex.value = name; ex.oninput(); const m = GYM_MACHINES.find(x => x[1] === name), l = lifts.find(x => x.title.toLowerCase() === name.toLowerCase()); const w = l ? l.weight : m && m[2]; wt.value = w != null ? w : ""; rp.focus(); }, () => healthScreen());
+    main.replaceChildren(plan, log, el("h2", { textContent: "Habits today" }), ...(habits.length ? habits.map(habitRow) : [el("p", { className: "muted", textContent: "No habits yet." })]),
+      el("div", { className: "row" }, hi, ha), el("h2", { textContent: "Recent lifts" }), ...(lifts.length ? lifts.slice(0, 15).map(liftRow) : [el("p", { className: "muted", textContent: "No lifts logged yet." })]));
+  }
+
+  // Bring in the old Life Tracker data from the Google Sheet (read-only). The link is used once and not saved.
+  function importScreen(mode) {
+    const TABS = LTImport.TABS;
+    const link = el("input", { type: "url", placeholder: "Paste the Life Tracker Sheet's link", autocomplete: "off" });
+    const done = el("input", { type: "checkbox", id: "incdone" }), err = el("p", { className: "err" }), out = el("div");
+    const read = el("button", { className: "main", textContent: "Read the Sheet" }), back = el("button", { textContent: "Back" });
+    back.onclick = () => list();
+    read.onclick = async () => {
+      err.textContent = ""; out.replaceChildren();
+      const id = LTImport.sheetId(link.value); if (!id) return (err.textContent = "That doesn't look like a Google Sheets link.");
+      read.disabled = true; read.textContent = "Reading…";
+      let found;
+      try { const tabs = await LTGoogle.sheetTabs(id, Object.keys(TABS)); found = LTImport.toRecords(tabs, { includeDone: done.checked }); }
+      catch (e) { err.textContent = e.message; read.disabled = false; read.textContent = "Read the Sheet"; return; }
+      read.disabled = false; read.textContent = "Read again";
+      const boxes = {};
+      Object.entries(TABS).forEach(([name, t]) => {
+        const recs = found[name], cb = el("input", { type: "checkbox", checked: !!(recs && recs.length), disabled: !(recs && recs.length) });
+        boxes[name] = cb;
+        out.append(el("label", { style: "display:flex;gap:10px;align-items:center;color:inherit;font-size:16px" }, cb,
+          el("span", { textContent: t.label + ": " + (recs === null ? "tab not found" : recs.length + " to bring in") })));
+      });
+      const go = el("button", { className: "main", textContent: "Bring them in" });
+      go.onclick = async () => {
+        go.disabled = true; let n = 0;
+        for (const name of Object.keys(boxes)) if (boxes[name].checked) n += await LTImport.importInto(S, found[name]);
+        out.replaceChildren(el("p", { textContent: n + " record" + (n === 1 ? "" : "s") + " brought in. Anything already here was skipped, so running it again is safe. The Sheet was not changed." }));
+      };
+      out.append(el("p", { className: "muted", textContent: "Nothing in the Sheet is changed." }), go);
+    };
+    main.replaceChildren(el("h1", { textContent: "Bring in old data" }),
+      el("p", { textContent: "Copies your to-dos, sticky notes, groceries, gym history, habits and Field Notebook notes" + " from the Life Tracker Sheet into this encrypted store. Google asks once to let the app read your spreadsheets; it only reads, and the link isn't saved." }),
+      link, el("label", { style: "display:flex;gap:10px;align-items:center" }, done, el("span", { textContent: "Also bring in finished items" })), err, read, back, out);
+    link.focus();
+  }
+  // ---------- the app's one search (C1 step 6): your records, answered only while unlocked ----------
+  const VIEW_OF = { assignment: "assignments", note: "hallplan", waiting: "hallplan", lift: "health", habit: "health", work: "work", todo: "home", grocery: "home", car: "home", journal: "records" };
+  const PLAN_OF = { study: "assignments", home: "plan", health: "gymplan", work: "work" };   // the Plan of a task's own building
+  async function searchRecords(q) {
+    if (!S.unlocked) return { recordHits: null, locked: true, q };
+    if (!String(q).trim()) return { recordHits: [], q };
+    const hits = (await S.all({ text: q })).filter(r => r.kind !== "setting" && !HIDDEN.includes(r.kind)).slice(0, 8).map(r => ({
+      t: r.title || "(untitled)", sub: [KIND_NAME[r.kind] || r.kind, r.due ? fdate(r.due) : r.next ? "back " + fdate(r.next) : "", r.done ? "done" : ""].filter(Boolean).join(" \u00b7 "),
+      view: LTPlan.isTask(r) ? PLAN_OF[LTPlan.placeOf(r)] : r.tid ? "hallplan" : VIEW_OF[r.kind] || "records", id: r.id }));
+    return { recordHits: hits, q };
+  }
+
+  // ---------- Settings: the Town Hall basement (C1 step 3) ----------
+  // Everything you set up once or rarely touch: this device's store and backups, connections, bringing in old data.
+  const openSettings = () => parent.postMessage({ open: "settings" }, location.origin);
+  async function settingsScreen() {
+    const sec = (title, ...kids) => el("div", { className: "card" }, el("h2", { textContent: title, style: "margin:0 0 6px" }), ...kids);
+    const note = t => el("p", { className: "muted", textContent: t, style: "margin:4px 0" });
+    // 1. this device
+    const save = el("button", { className: "main", textContent: "Save a backup" }); save.onclick = saveBackup;
+    const file = el("input", { type: "file", accept: "application/json,.json", style: "display:none" }), restore = el("button", { textContent: "Bring in a backup" }), rmsg = el("p", { className: "err" });
+    restore.onclick = () => file.click();
+    file.onchange = async () => {
+      const f = file.files[0]; if (!f) return;
+      let text; try { text = await f.text(); const b = JSON.parse(text); if (b.app !== "life-tracker") throw 0; } catch (e) { rmsg.textContent = "That file isn't a Life Tracker backup."; return; }
+      if (!restore.dataset.sure) { restore.dataset.sure = 1; restore.textContent = "Tap again: this replaces everything on this device"; rmsg.textContent = "The records here will be replaced by the backup's."; file.value = ""; return; }
+      try { await S.importBackup(text); list(); } catch (e) { rmsg.textContent = "Couldn't bring it in: " + e.message; }
+    };
+    const device = sec("Your records on this device",
+      note("Your records are kept in this browser on this device, with no passphrase. Your phone, your computer, a Safari tab and the home-screen app each keep their own copy; nothing moves between them by itself."),
+      note("To use the same records somewhere else: save a backup here, then bring it in there."),
+      el("div", {}, save, restore, file), rmsg);
+    // 2. connections
+    const bset = await bridgeSetting(), bridgeBox = el("div");
+    if (bset) {
+      const rf = el("button", { className: "main", textContent: "Refresh now" }), off = el("button", { textContent: "Disconnect" });
+      rf.onclick = async () => { rf.disabled = true; rf.textContent = "Refreshing…"; await syncAssignments(true); await pullEvents(true); settingsScreen(); };
+      off.onclick = async () => { if (!off.dataset.sure) { off.dataset.sure = 1; off.textContent = "Tap again to disconnect (your ticks stay here)"; return; } await S.remove(bset.id); calTried = 0; calNote = ""; cal = null; settingsScreen(); };
+      bridgeBox.append(note("Connected. " + (syncNote || "Not synced yet in this visit.") + (todoNote ? " " + todoNote : "") + (calNote ? " " + calNote : cal ? " Calendar is on." : "")), rf, off);
+    } else {
+      const u = el("input", { type: "url", placeholder: "https://script.google.com/macros/s/…/exec", autocomplete: "off", ariaLabel: "Bridge Web app URL" });
+      const c = el("input", { type: "password", placeholder: "The code from connectCode", autocomplete: "off", ariaLabel: "Bridge code" });
+      const go = el("button", { className: "main", textContent: "Connect" }), msg = el("p", { className: "err" });
+      go.onclick = async () => {
+        const url = u.value.trim(), code = c.value.trim();
+        if (!LTBridge.URL_OK.test(url)) return (msg.textContent = "Paste the bridge's Web app URL: it starts with https://script.google.com/macros/s/ and ends in /exec.");
+        if (!/^[\w-]{20,}$/.test(code)) return (msg.textContent = "That code looks too short. Copy it again from the bridge's log.");
+        go.disabled = true; go.textContent = "Connecting…";
+        await S.put({ kind: "setting", title: "Assignments bridge", url, code });
+        const r = await syncAssignments(true);
+        if (r.err) { const bad = await bridgeSetting(); if (bad) await S.remove(bad.id); msg.textContent = r.err; go.disabled = false; go.textContent = "Connect"; return; }
+        try { await navigator.storage.persist(); } catch (e) {}   // ask the browser not to clear this device's records by itself
+        await pullEvents(true);
+        settingsScreen();
+      };
+      bridgeBox.append(note("Set up the bridge first (life-tracker/bridge/SETUP.md), then paste its Web app URL and code. They're saved on this device, so you do this once here."), u, c, msg, go);
+    }
+    const conns = sec("Connections",
+      el("h3", { textContent: "Assignments, to-dos and calendar (bridge)", style: "margin:8px 0 4px;font-size:16px" }), bridgeBox);
+    // The iPhone Shortcut behind "Remind me" and "Add to calendar"
+    const test = el("button", { textContent: "Send a test reminder" });
+    test.onclick = () => openLink(LTPlan.shortcutLink("reminder", "Life Tracker test", new Date(Date.now() + 2 * 60e3)));
+    const phone = sec("Reminders on your iPhone",
+      note("\u201cRemind me\u201d and \u201cAdd to calendar\u201d are under Day on any task. They use a Shortcut on your iPhone named \u201c" + LTPlan.SHORTCUT + "\u201d, which you set up once."),
+      note("The test should make a reminder for two minutes from now. To change or remove a reminder later, use the Reminders app."), el("div", {}, test));
+    // 3. bringing in old data
+    const lists = el("button", { textContent: "Lists, notes, lifts and habits" }); lists.onclick = () => importScreen("general");
+    const old = sec("Bring in old data", note("Copies records from the Life Tracker Sheet into this device's store. You usually need this once."), el("div", {}, lists));
+    const places = window.LTPlaces ? [sec("Places you open", ...placesRows())] : [];
+    const again = el("button", { textContent: "Show the welcome again" }); again.onclick = () => parent.postMessage({ welcome: true }, location.origin);
+    main.replaceChildren(device, ...places, conns, phone, old, sec("Help", note("The short tour from the first time you opened the app."), again));
+  }
+
+  // T12: what the shell counted in the last seven days, most used first. The rules are in places.js.
+  function placesRows() {
+    const today = planToday(), use = LTPlaces.load(today), w = LTPlaces.week(use, today);
+    const device = LTPlaces.deviceName(navigator.userAgent, navigator.maxTouchPoints);
+    const day = d => new Date(d + "T12:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    const line = (t, cls) => el("p", { className: cls || "muted", textContent: t, style: "margin:4px 0" });
+    const sub = t => el("h3", { textContent: t, style: "margin:12px 0 4px;font-size:16px" });
+    const row = (name, right) => el("div", { className: "uses" }, el("span", { textContent: name }), el("small", { className: "muted", textContent: right }));
+    const out = [line("Counted on this " + device + " only, and never sent anywhere. Your other devices, and a Safari tab next to the home-screen app, each keep their own count. A place counts once you stay 3 seconds."),
+      line(w.full ? "The last seven days:" : "Counting since " + day(use.from) + ". The full week is ready " + day(w.ready) + ".")];
+    out.push(sub("Opened"), ...(w.used.length ? w.used.map(r => row(r.name, LTPlaces.amount(r))) : [line("Nothing yet.")]));
+    if (w.unused.length) out.push(sub("Not opened"), ...w.unused.map(r => row(r.name, r.last ? "last on " + day(r.last) : "")));
+    const copy = el("button", { textContent: "Copy this list" });
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(LTPlaces.asText(w, device, today)); copy.textContent = "Copied"; }
+      catch (e) { copy.textContent = "Couldn't copy it here"; }
+    };
+    return out.concat(el("div", {}, copy));
+  }
+
+  async function saveBackup() {
+    const blob = new Blob([await S.exportBackup()], { type: "application/json" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: "life-tracker-backup-" + new Date().toISOString().slice(0, 10) + ".json" });
+    document.body.append(a); a.click(); a.remove();
+  }
+  start();
+}
+</script>
+</body>
+</html>

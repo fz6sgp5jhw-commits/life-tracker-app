@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Life Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3A2214">
+<style>
+  /* T10: the pixel font comes from the app itself. Asking Google for it held up the whole screen on the first open. */
+  @font-face { font-family: "Pixelify Sans"; font-weight: 400; font-display: swap; src: url("fonts/pixelify-sans-400.woff2") format("woff2"); }
+  @font-face { font-family: "Pixelify Sans"; font-weight: 500; font-display: swap; src: url("fonts/pixelify-sans-500.woff2") format("woff2"); }
+  @font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: swap; src: url("fonts/pixelify-sans-700.woff2") format("woff2"); }
+  :root { color-scheme: light; --paper: #FFFDF6; --sand: #FBEBDD; --ink: #3A2214; --muted: #7A4E33; --gold: #F5C76B; --line: #E7C9A6; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { margin: 0; height: 100%; background: #9FC27A; color: var(--ink); font: 16px/1.4 "Pixelify Sans", ui-rounded, system-ui, sans-serif; overflow: hidden; }
+  button { font: inherit; color: var(--ink); cursor: pointer; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #2F6FB0; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  #views { position: fixed; inset: 0; }
+  .view { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .view.on { display: block; }
+  .view iframe { width: 100%; height: 100%; border: 0; display: block; background: var(--sand); }
+  /* the top bar: time, search */
+  #topbar { position: fixed; z-index: 5; top: calc(8px + env(safe-area-inset-top)); left: 8px; right: 8px; max-width: 560px; margin: 0 auto; height: 52px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px;
+            background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); }
+  #topbar[hidden] { display: none; }
+  #clock { font-size: 19px; font-weight: 700; } #dow { font-size: 14px; color: var(--muted); }
+  .ib { width: 44px; height: 40px; display: flex; align-items: center; justify-content: center; background: var(--sand); border: 2px solid var(--ink); border-radius: 10px; padding: 0; }
+  #sbtn { margin-left: auto; }
+  /* a screen as a sheet: over a building's room */
+  .view .shead { display: none; }
+  .view.sheet { display: flex; flex-direction: column; top: var(--sheet-top, 30%); z-index: 2; border-top: 2px solid var(--ink); border-radius: 18px 18px 0 0; background: var(--paper);
+                box-shadow: 0 -4px 0 rgba(58,34,20,.18); transform: translateY(0); transition: transform .26s cubic-bezier(.2,.8,.2,1); }
+  .view.sheet.full { top: 0; border-top: 0; border-radius: 0; padding-top: env(safe-area-inset-top); }
+  .view.sheet.low, .view.sheet.tuck { transform: translateY(100%); }
+  /* walk mode: the screen tucks away and the room fills the phone */
+  .wbtn { position: fixed; z-index: 4; min-height: 40px; padding: 0 14px; background: var(--gold); border: 2px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ink); font-size: 15px; }
+  .wbtn[hidden] { display: none; }
+  #walk { right: 10px; top: calc(var(--sheet-top, 30%) - 52px); }
+  .walking #walk { top: auto; right: auto; left: 50%; margin-left: -70px; bottom: calc(14px + env(safe-area-inset-bottom)); width: 140px; }
+  #walkout { left: 10px; top: calc(10px + env(safe-area-inset-top)); background: var(--paper); }
+  .view.sheet .shead { display: flex; flex: none; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px 4px; position: relative; touch-action: none; cursor: grab; }
+  .shead::before { content: ""; position: absolute; left: 50%; top: 4px; width: 44px; height: 5px; margin-left: -22px; border-radius: 3px; background: var(--line); }
+  .shead .out { flex: none; min-height: 40px; padding: 0 12px; background: var(--sand); border: 2px solid var(--ink); border-radius: 10px; }
+  .stabs { flex: 1; display: flex; gap: 6px; align-items: center; }
+  .stabs b { font-size: 18px; }
+  .stabs button { flex: 1; min-height: 40px; padding: 0 6px; background: var(--sand); border: 2px solid var(--ink); border-radius: 10px; font-size: 15px; }
+  .stabs button[aria-selected=true] { background: var(--gold); font-weight: 700; }
+  .view.sheet iframe { flex: 1; height: auto; }
+  /* search */
+  #search { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; top: calc(70px + env(safe-area-inset-top)); max-width: 560px; margin: 0 auto; background: var(--paper); border-top: 2px solid var(--ink); border-radius: 18px 18px 0 0;
+            padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; }
+  #search[hidden] { display: none; }
+  #search .r { display: flex; gap: 8px; align-items: center; }
+  #sq { flex: 1; min-height: 46px; padding: 0 12px; font: inherit; font-size: 16px; color: var(--ink); background: var(--sand); border: 2px solid var(--ink); border-radius: 10px; }
+  #sclose { min-height: 46px; padding: 0 12px; background: var(--sand); border: 2px solid var(--ink); border-radius: 10px; }
+  #sres { display: flex; flex-direction: column; gap: 8px; }
+  #sres button { text-align: left; min-height: 48px; padding: 0 12px; background: var(--paper); border: 1px solid #C9A47E; border-radius: 12px; font-size: 16px; }
+  #sres p { color: var(--muted); margin: 4px 0; }
+  #sres h3 { margin: 8px 0 0; font-size: 15px; color: var(--muted); }
+  #sres button small { display: block; font-size: 13px; color: var(--muted); }
+  #sres button { padding: 8px 12px; }
+  .shead .ib { flex: none; }
+  /* first-run welcome (C1 step 11) */
+  #welcome { position: fixed; z-index: 9; left: 12px; right: 12px; top: calc(78px + env(safe-area-inset-top)); max-height: calc(100% - 100px - env(safe-area-inset-top)); overflow: auto; max-width: 520px; margin: 0 auto;
+             background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); padding: 14px 16px; }
+  #welcome[hidden] { display: none; }
+  #welcome h2 { margin: 0 0 6px; font-size: 22px; }
+  #welcome p { margin: 8px 0; }
+  #welcome ul { margin: 4px 0 8px; padding: 0; list-style: none; display: grid; gap: 4px; }
+  #welcome li b { display: inline-block; min-width: 96px; }
+  #welcome .wnote { color: var(--muted); font-size: 15px; }
+  .wbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .wbtns button { min-height: 46px; padding: 0 14px; background: var(--sand); border: 2px solid var(--ink); border-radius: 10px; }
+  .wbtns .wmain { background: var(--gold); font-weight: 700; }
+  #toast { position: fixed; z-index: 7; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; background: var(--ink); color: var(--paper); border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+  #toast[hidden] { display: none; }
+  #offline { position: fixed; z-index: 8; bottom: env(safe-area-inset-bottom); left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); font-size: 13px; padding: 4px 10px; border-radius: 8px 8px 0 0; display: none; }
+</style>
+</head>
+<body>
+<div id="views"></div>
+<header id="topbar" aria-label="Top bar">
+  <span id="clock"></span><span id="dow"></span>
+  <button id="sbtn" class="ib" type="button" aria-label="Search"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3A2214" stroke-width="2.4"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+</header>
+<button id="walk" class="wbtn" type="button" hidden>🎮 Walk around</button>
+<button id="walkout" class="wbtn" type="button" hidden>◀ Out</button>
+<section id="search" hidden aria-label="Search">
+  <div class="r"><label for="sq" style="position:absolute;left:-9999px">Search places, records and lessons</label><input id="sq" type="search" placeholder="A place, a record or a lesson" autocomplete="off"><button id="sclose" type="button">Close</button></div>
+  <div id="sres"></div>
+</section>
+<section id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="wtitle">
+  <h2 id="wtitle">Welcome to your Town</h2>
+  <p>Walk into a building to use it.</p>
+  <ul>
+    <li><b>Home</b> your week and chores</li>
+    <li><b>School</b> Study and assignments</li>
+    <li><b>Gym</b> lifts and habits</li>
+    <li><b>Restaurant</b> shifts and work notes</li>
+    <li><b>Town Hall</b> every record, and Settings</li>
+  </ul>
+  <p>Every building opens on <b>Plan</b>, a calendar set to that place. Tap <b>All</b> to see everything. The magnifier searches places, your records and lessons.</p>
+  <p class="wnote">Your records are kept on this device, with no passphrase. Each phone or computer keeps its own copy; move them with a backup in Town Hall › Settings.</p>
+  <div class="wbtns"><button id="wgo" type="button" class="wmain">Start planning</button><button id="wlater" type="button">Look around first</button></div>
+</section>
+<div id="toast" hidden role="status"></div>
+<div id="offline">Offline: showing saved copies</div>
+<script src="places.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
