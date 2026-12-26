@@ -1,0 +1,136 @@
+/* Drawing text keeps Molecule Lab's sizes (mv-atom 20 ...). The monospace font is wider than the pixel font, so mech-view.js measures the font and mech-place.js spaces labels for it. */
+/* Molecule Lab's mechanism viewer: its black stage keeps the colour layers readable in both themes */
+.lv{--mono:ui-monospace,Menlo,Consolas,monospace}   /* the drawings' letters: in the page's pixel font, Cl and CI look alike */
+.mv-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+/* the viewer's own box is the container, so two columns appear whenever the lesson column is wide enough */
+.lv[data-k="mech"]{container-type:inline-size}
+@container (min-width:560px){.mv-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}.mv-svg{max-height:240px}}
+.mv-stage{background:#000;padding:4px;min-width:0}
+.mv-svg{display:block;width:100%;height:auto;max-height:280px}
+.mv-bond{stroke:#5a7a5a;stroke-width:2;stroke-linecap:round}
+.mv-bond.mv-centre{stroke:#e8ffe8}
+.mv-bond.mv-partial{stroke-dasharray:4 4}
+.mv-new{stroke:#ffd84a !important}
+.mv-atom{font:20px var(--mono);fill:#7fbf7f}
+.mv-atom.mv-centre,.mv-nu{fill:#ffffff}
+.mv-rest{font:14px var(--mono);fill:#7fbf7f}
+.mv-lp{fill:#ffd84a}
+.mv-rad{fill:#ffd84a}
+.mv-ts4{fill:#ffd84a;fill-opacity:.1;stroke:#ffd84a;stroke-opacity:.5;stroke-width:1;stroke-dasharray:2 3}
+.mv-surface{fill:#8a8a8a;stroke:#d8d8d8;stroke-width:1}
+.mv-surftxt{font:14px var(--mono);fill:#c0c0c0}
+.mv-charge{font:18px var(--mono);fill:#ffd84a}
+.mv-delta{font:16px var(--mono)}
+.mv-dplus{fill:#9ec8ff} .mv-dminus{fill:#ff8080}
+.mv-arrow{fill:none;stroke:#ff4040;stroke-width:2.2;stroke-dasharray:100;stroke-dashoffset:100;animation:mvDraw .9s ease-out forwards}
+@keyframes mvDraw{to{stroke-dashoffset:0}}
+.mv-bracket{fill:none;stroke:#e8ffe8;stroke-width:1.5}
+.mv-dagger{font:20px var(--mono);fill:#e8ffe8}
+.mv-pull{transition:stroke .4s}
+.mv-glow,.mv-bdens{animation:mvFade .5s ease-out}
+.mv-bdens.mv-partial{stroke:none}
+.mv-dipole line{stroke:#e6a8ff;stroke-width:1.6}
+.mv-porb{fill:#3c9cff;fill-opacity:.12}
+.mv-porb.mv-pfill,.mv-porb.mv-pshared{fill:#ff4a4a;fill-opacity:.18;stroke:#ff9a9a}
+.mv-sstar{fill:#3c9cff;fill-opacity:.14;stroke:#9ec8ff;stroke-width:1.3;stroke-dasharray:3 2}
+.mv-sorb{fill:#ff4a4a;fill-opacity:.3;stroke:#ff9a9a;stroke-width:1}
+.mv-piorb{fill:#ff4a4a;fill-opacity:.28;stroke:#ff9a9a;stroke-width:1.2}
+.mv-piorb.mv-forming{fill-opacity:.15;stroke-dasharray:3 2}
+.mv-approach,.mv-donate{fill:none;stroke:#9ec8ff;stroke-width:1.4;stroke-dasharray:3 3}
+.mv-ghostH{font:15px var(--mono);fill:#9a9a9a}
+.mv-ghostbond{stroke:#7a7a7a;stroke-width:1.5;stroke-dasharray:2 2}
+.mv-orbcap{font:13px var(--mono);fill:#9ec8ff}
+.mv-layers{display:flex;flex-wrap:wrap;gap:2px 10px;padding:3px 4px 0;font:15px/1.2 var(--mono);color:#33ff66}
+.mv-layers label{display:flex;align-items:center;gap:3px;cursor:pointer}
+.mv-layers input{margin:0}
+.mv-off-skeleton .mv-L-skeleton,.mv-off-glow .mv-L-glow,.mv-off-density .mv-L-density,.mv-off-dipoles .mv-L-dipoles,.mv-off-arrows .mv-L-arrows,.mv-off-orbitals .mv-L-orbitals,.mv-off-labels .mv-L-labels{display:none}
+.mv-key{font:14px var(--mono);color:#3aa0ff;padding:2px 4px}
+@keyframes mvFade{from{opacity:0}}
+.mv-result:empty{display:none}
+.mv-result{padding:6px 0 0}
+.mv-result{container-type:inline-size}
+.scene-add{padding:4px 2px 6px}
+.scene-add .chips{margin-top:4px}
+.scene-names{display:flex;align-items:center;gap:4px;margin-top:5px;font-size:14px;cursor:pointer}
+.scene-names[hidden]{display:none}
+.mv-sidecol{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mv-side{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mv-gauge{background:#000;padding:4px 6px;color:#33ff66;font:15px/1.1 var(--mono)}
+.mv-cap{font-size:14px;color:#33ff66}
+.mv-hill{display:block;width:100%;height:auto}
+.mv-hillpath{fill:none;stroke:#33ff66;stroke-width:2}
+.mv-hilltop{font:14px var(--mono);fill:#33ff66}
+.mv-ball{fill:#ffd84a;transition:transform .7s ease-in-out}
+.mv-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin-top:8px;height:22px}
+.mv-meter i{background:#1a3a1a}
+.mv-meter[data-level="0"] i:first-child{background:#5a1010}
+.mv-meter i.on{background:#33ff66}
+.mv-meter[data-level="1"] i.on{background:#ff4040}
+.mv-meter[data-level="2"] i.on{background:#ffd84a}
+.mv-dialog{position:relative;background:#000;color:#fff;border:3px double #fff;outline:2px solid #000;padding:10px 12px 22px;min-height:120px;cursor:pointer;font:21px/1.15 var(--mono)}
+.mv-dialog.mv-whypage{border-color:#ffd84a}
+.mv-speaker{position:absolute;top:-12px;left:10px;background:#000;border:2px solid #fff;padding:2px 6px;font:9px/1 var(--sans)}
+.mv-dialog.mv-whypage .mv-speaker::after{content:' \00b7  WHY?';color:#ffd84a}
+.mv-text{min-height:3em}
+.mv-more{position:absolute;right:10px;bottom:4px;visibility:hidden;animation:blink 1s steps(2) infinite}
+.mv-dialog.mv-done .mv-more{visibility:visible}
+.term{display:inline;background:none;box-shadow:none;border:none;padding:0;min-height:0;font:inherit;color:#ffd84a;text-decoration:underline dotted;cursor:help}
+.term:active:not(:disabled){padding:0;box-shadow:none}
+.mv-gloss{margin-top:8px;background:#ffffe1;color:#000;border:1px solid #fff;padding:6px 8px;font:15px/1.3 var(--sans)}
+.mv-controls{display:flex;align-items:center;gap:6px}
+.mv-porb{stroke:#9ec8ff;stroke-width:1.4;stroke-dasharray:3 2}
+.mv-trace{fill:none;stroke:#ffd84a;stroke-width:1.2;stroke-dasharray:2 4}
+.mv-reso{font:26px var(--mono);fill:#e8ffe8}
+.mv-hit{fill:#33ff66;fill-opacity:.12;stroke:#33ff66;stroke-opacity:.5;cursor:pointer}
+.mv-hit:hover,.mv-hit:focus{fill-opacity:.35}
+.mv-correct{fill:none;stroke:#ffd84a;stroke-width:2.5}
+.mv-qbtns{display:flex;gap:8px;margin-top:6px}
+.mv-qbtns[hidden]{display:none}
+.mv-qbtn{font:inherit;min-width:64px}
+.mv-opts{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.mv-opts label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.mv-offer{margin-top:6px;background:#ffffe1;border:1px solid #000;padding:6px 8px;font:14px/1.3 var(--sans)}
+.mv-offer p{margin:0 0 6px}
+.mv-step{flex:1;font-size:14px;text-align:center}
+@media (prefers-reduced-motion:reduce){.mv-arrow{animation:none;stroke-dashoffset:0}.mv-ball{transition:none}}
+@keyframes blink{50%{opacity:.25}}
+.term{display:inline;background:none;border:none;padding:0;font:inherit;color:#ffd84a;text-decoration:underline dotted;cursor:help}
+/* the viewer's frame, in the Library page's look */
+.mv-stage { border-radius: 8px; }
+.mv-layers { font-size: 12px; }
+.mv-key { font-size: 12px; }
+.mv-gauge { border-radius: 8px; font-size: 13px; }
+.mv-cap { font-size: 12px; }
+.mv-dialog { background: var(--bg); color: var(--ink); border: 1px solid var(--line); outline: 0; border-radius: 10px; padding: 16px 14px 22px; min-height: 96px; font: 16px/1.5 var(--sans); }
+.mv-dialog.mv-whypage { border-color: var(--gold); }
+.mv-speaker { top: -10px; background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 1px 10px; font: 700 11px/1.5 var(--sans); letter-spacing: .08em; color: var(--gold); }
+.mv-dialog.mv-whypage .mv-speaker::after { color: var(--gold); }
+.mv-dialog .term { color: var(--blue); }
+.mv-gloss { background: var(--blue-soft); color: var(--ink); border: 0; border-radius: 8px; font: 14px/1.4 var(--sans); }
+.mv-controls button, .mv-qbtn { background: var(--panel); border: 1px solid var(--line); border-radius: 99px; padding: 4px 14px; font-size: 14px; color: var(--ink); }
+.mv-controls .primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mv-controls button:disabled { opacity: .4; cursor: default; }
+.mv-step { color: var(--muted); font-size: 13px; }
+.mv-opts { font-size: 13px; color: var(--muted); }
+/* recall happens in Try and reviews, so the viewer's own quiz stays off */
+.mv-opts label:has(.mv-quizbox) { display: none; }
+.mv-offer { background: var(--gold-soft); border: 0; border-radius: 8px; font: 14px/1.4 var(--sans); }
+.mv-result .lv-product { padding-top: 4px; }
+/* inside the black stage, drawings and words are always light, whatever the page theme */
+.mv-stage .lv-pic svg { filter: invert(1) hue-rotate(180deg); }
+.mv-stage .lv-note { color: #cfc6b8; }
+.mv-stage .lv-note b { color: #ffffff; }
+.mv-stage .lv-btn { color: #ece5da; border-color: #4a443c; }
+.mv-stage .lv-btn:hover { background: #3a311f; }
+.mv-stage .lv-btn[aria-pressed="true"] { background: #1d2e3a; color: #7fb6dc; border-color: #7fb6dc; }
+@media (max-width: 420px) { .mv-dialog { font-size: 15px; } }
+
+/* the physics Set-up viewer (setup.js) */
+.su-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 0 6px; }
+.su-count { font-size: 13px; color: var(--muted, #666); }
+.su-fig svg { display: block; width: 100%; max-width: 420px; margin: 0 auto; }
+.su-title { margin: 6px 0 2px; }
+.su-why { margin: 0 0 6px; line-height: 1.45; }
+.su-eq { margin: 6px 0; padding: 8px 10px; background: var(--card, #fff); border: 1px solid var(--line, #ccc); border-radius: 8px; font: 14px/1.6 ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.su-idle { color: var(--muted, #666); font: italic 13px/1.5 inherit; font-family: inherit; }
+.su-nums { margin-top: 8px; font-size: 14px; }

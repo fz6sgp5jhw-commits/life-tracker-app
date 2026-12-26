@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biology Lab</title>
+<link rel="stylesheet" href="../../theme.css">
+<style>
+  /* The colours come from the app's theme.css. The second value is used when this folder is opened on its own. */
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: var(--bg, #FBEBDD); color: var(--ink, #3A2214); font-size: 16px; line-height: 1.45; overflow: hidden; }
+  button, select { font: inherit; color: inherit; background: var(--card, #FFFDF6); border: 1px solid var(--line, #E7C9A6); border-radius: 8px; min-height: 44px; padding: 6px 12px; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.main { background: var(--accent, #C9692E); border-color: var(--accent, #C9692E); }
+  :focus-visible { outline: 2px solid var(--accent, #C9692E); outline-offset: 2px; }
+  #bar { display: flex; gap: 8px; padding: 8px; flex: none; }
+  #bar select { flex: 1 1 0; min-width: 0; font-size: 16px; }
+  #work { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #stage { position: relative; flex: 1 1 56%; min-height: 200px; overflow: hidden; border-block: 1px solid var(--line, #E7C9A6); background: var(--card, #FFFDF6); touch-action: none; }
+  #cells, #mols { position: absolute; inset: 0 0 56px; }   /* the row below is for the buttons */ #cells canvas { display: block; }
+  .labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .labels button, .labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 13px; line-height: 1; min-height: 0; padding: 5px 7px; border-radius: 6px; }
+  .labels button { pointer-events: auto; border: 1px solid var(--ink, #3A2214); background: var(--card, #FFFDF6); }
+  .labels button::after { content: ""; position: absolute; inset: -9px -4px; }   /* a bigger place to tap than what you see */
+  .labels button.dim { opacity: .55; }
+  .labels span { color: var(--muted, #8A5A3C); font-size: 15px; }
+  #wait { position: absolute; inset: auto 16px 50%; z-index: 1; text-align: center; color: var(--muted, #8A5A3C); margin: 0; }
+  #back { position: absolute; left: 8px; top: 8px; font-size: 14px; }
+  #tools { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+  #tools button { min-width: 44px; padding: 6px 10px; font-size: 14px; }
+  #tools button[aria-pressed=true] { border-color: var(--accent, #C9692E); box-shadow: inset 0 -3px 0 var(--accent, #C9692E); }
+  #panel { flex: 0 1 44%; overflow: auto; padding: 10px 14px 16px; }
+  #kicker, #from, #count { color: var(--muted, #8A5A3C); font-size: 14px; margin: 0; }
+  h1 { font-size: 22px; line-height: 1.2; margin: 0 0 4px; }
+  #text { margin: 0 0 8px; max-width: 62ch; }
+  #steps { display: flex; align-items: center; gap: 10px; margin: 8px 0; } #steps button { flex: 1; max-width: 160px; }
+  #count { flex: none; min-width: 48px; text-align: center; }
+  #slider { display: block; margin: 8px 0; } #slide { width: 100%; max-width: 420px; min-height: 32px; accent-color: var(--accent, #C9692E); }
+  #links { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  #key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; margin: 6px 0; } #key span { display: inline-flex; align-items: center; gap: 6px; }
+  #key i { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--ink, #3A2214); flex: none; } #key i.round { border-radius: 50%; }
+  a { color: inherit; } #from a { font-family: ui-monospace, Menlo, monospace; }   /* in the pixel font a 5 looks like an S */
+  @media (min-width: 760px) {
+    #work { flex-direction: row; } #stage { flex: 1 1 auto; border-block: 0; border-right: 1px solid var(--line, #E7C9A6); border-top: 1px solid var(--line, #E7C9A6); } #panel { flex: 0 0 300px; border-top: 1px solid var(--line, #E7C9A6); }
+  }
+</style>
+</head>
+<body>
+<div id="bar">
+  <select id="pickCell" aria-label="Choose a cell"></select>
+  <select id="pickMol" aria-label="Choose a molecule"></select>
+</div>
+<div id="work">
+  <div id="stage">
+    <div id="cells"></div>
+    <div id="mols" hidden></div>
+    <p id="wait" role="status" hidden></p>
+    <button id="back" type="button" hidden></button>
+    <div id="tools">
+      <button id="names" type="button" aria-pressed="true">Names</button>
+      <button id="spin" type="button" aria-pressed="false" hidden>Spin</button>
+      <button id="zin" type="button" aria-label="Zoom in">+</button>
+      <button id="zout" type="button" aria-label="Zoom out">−</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+  </div>
+  <section id="panel" aria-live="polite">
+    <p id="kicker"></p>
+    <h1 id="title"></h1>
+    <p id="text"></p>
+    <div id="key"></div>
+    <div id="steps"><button id="prev" type="button">◀ Back</button><p id="count"></p><button id="next" type="button">Next ▶</button></div>
+    <label id="slider" hidden>Move through time<input id="slide" type="range" min="0" max="5" step="0.02" value="0"></label>
+    <div id="links"></div>
+    <p id="from"></p>
+  </section>
+</div>
+<script type="module" src="lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "Life Tracker",
+  "short_name": "Life Tracker",
+  "start_url": "./#town",
+  "display": "standalone",
+  "background_color": "#16171a",
+  "theme_color": "#16171a",
+  "icons": []
+}
